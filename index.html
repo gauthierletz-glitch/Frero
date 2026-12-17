@@ -307,6 +307,8 @@ details.card summary{cursor:pointer;min-height:40px;display:flex;align-items:cen
 /* résultats */
 .tvres{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:3vw;flex:1;min-height:0}
 .tvres>div{display:flex;flex-direction:column;gap:1vw;min-height:0;overflow:hidden}
+.tvretenir{list-style:none;margin:0;padding:0;display:grid;gap:.9vw}.tvretenir li{display:grid;grid-template-columns:3.4vw minmax(0,1fr);gap:1.2vw;align-items:center;background:#fff;color:#2a2140;border-radius:1.4vw;padding:.9vw 1.2vw;font-size:1.6vw;font-weight:700;line-height:1.3;box-shadow:0 .35vw 0 rgba(0,0,0,.15)}.tvretenir b{display:grid;place-items:center;width:3.2vw;height:3.2vw;border-radius:50%;background:var(--sun);font-family:"Fredoka";font-size:1.8vw}
+.retenir{border:3px solid var(--sun)}.retenir ol{margin:0;padding-left:22px;font-weight:700}.retenir li{margin-bottom:6px}
 .tvchrono{list-style:none;margin:0;padding:0;display:grid;gap:.6vw}
 .tvchrono li{display:grid;grid-template-columns:8vw minmax(0,1fr);gap:1vw;background:rgba(255,255,255,.12);border-radius:1vw;padding:.6vw 1vw;font-size:1.3vw}
 .tvchrono b{color:var(--sun)}
@@ -758,6 +760,7 @@ Réponds avec UN SEUL bloc de code \`\`\`json contenant exactement un objet de c
 {
  "verification": [{"qui": "prénom", "affirmation": "ce qu'il a dit, court", "verdict": "vrai|faux|débat", "explication": "1 à 2 phrases"}],
  "debats": [{"id": "identifiant entre crochets", "verdict": "vrai|faux|nuancé|légende|débat|réponse", "explication": "2 à 3 phrases", "pour": ["argument"], "contre": ["argument"], "historiens": "1 à 2 phrases sur le consensus actuel", "sources": [{"titre": "…", "url": "https://…"}]}],
+ "a_retenir": ["5 faits essentiels à retenir sur le sujet, une phrase courte et marquante chacun"],
  "resume": "l'essentiel en 120 à 180 mots",
  "contexte": "60 à 100 mots",
  "chronologie": [{"date": "…", "fait": "…"}],
@@ -774,7 +777,7 @@ Réponds avec UN SEUL bloc de code \`\`\`json contenant exactement un objet de c
  "qui_est_qui": [{"nom": "Personnage à trouver", "bonne": 0, "anecdote": "1 phrase", "portraits": [{"nom": "…", "chapeau": "couronne|bicorne|casque|turban|fourrure|haut-de-forme|kepi|bonnet-phrygien|laurier|voile|mitre|aucun", "couleur": "rose|orange|jaune|menthe|ciel|violet|turquoise", "objet": "epee|plume|livre|drapeau|parchemin|aucun", "indices": ["siècle", "pays", "détail marquant"]}]}]
 }
 
-Règles : une entrée "debats" pour CHAQUE identifiant ci-dessus ("débat" pour un avis ou un jugement, avec 2 arguments pour et 2 contre ; "réponse" pour une question) ; une entrée "verification" pour CHAQUE affirmation des cartes, 12 au maximum, avec seulement 3 verdicts possibles : "vrai", "faux" (y compris les légendes et idées reçues) ou "débat" (à débattre : avis, jugement, ou fait discuté ou en partie vrai, en expliquant pourquoi), avec "qui" = le prénom de l'auteur (c'est la base du jeu « Vrai ou faux » de la soirée) ; 5 à 8 dates ; 5 questions de quiz FACILES à moyennes, pour des non-spécialistes : chaque bonne réponse doit avoir été donnée pendant la soirée (dans la vérification des cartes, le résumé, le contexte ou la chronologie), pas de détail pointu ni de date obscure, et des mauvaises réponses clairement différentes de la bonne ; les 8 \"vrai_ou_legende\" restent aussi accessibles ; 8 "vrai_ou_legende" ; 4 manches "qui_est_qui" avec 4 portraits de personnages qu'on peut confondre, des indices qui ne contiennent jamais le nom, et la bonne réponse à une position variée ("bonne" = index du bon portrait) ; des URL réelles uniquement. Après le bloc JSON, ajoute si tu veux un court résumé lisible avec tes sources.`}
+Règles : exactement 5 "a_retenir", simples et mémorables ; une entrée "debats" pour CHAQUE identifiant ci-dessus ("débat" pour un avis ou un jugement, avec 2 arguments pour et 2 contre ; "réponse" pour une question) ; une entrée "verification" pour CHAQUE affirmation des cartes, 12 au maximum, avec seulement 3 verdicts possibles : "vrai", "faux" (y compris les légendes et idées reçues) ou "débat" (à débattre : avis, jugement, ou fait discuté ou en partie vrai, en expliquant pourquoi), avec "qui" = le prénom de l'auteur (c'est la base du jeu « Vrai ou faux » de la soirée) ; 5 à 8 dates ; 5 questions de quiz FACILES à moyennes, pour des non-spécialistes : chaque bonne réponse doit avoir été donnée pendant la soirée (dans la vérification des cartes, le résumé, le contexte ou la chronologie), pas de détail pointu ni de date obscure, et des mauvaises réponses clairement différentes de la bonne ; les 8 \"vrai_ou_legende\" restent aussi accessibles ; 8 "vrai_ou_legende" ; 4 manches "qui_est_qui" avec 4 portraits de personnages qu'on peut confondre, des indices qui ne contiennent jamais le nom, et la bonne réponse à une position variée ("bonne" = index du bon portrait) ; des URL réelles uniquement. Après le bloc JSON, ajoute si tu veux un court résumé lisible avec tes sources.`}
 $("copyPrompt").onclick=()=>{const p=buildPrompt();$("promptTxt").value=p;const fail=()=>{$("promptBox").classList.remove("hidden");$("promptBox").open=true;toast("Copie bloquée : copie le texte affiché sous le bouton.")};try{navigator.clipboard.writeText(p).then(()=>{$("promptBox").classList.add("hidden");toast("Demande copiée : colle-la dans Claude.")},fail)}catch(e){fail()}};
 let lastRepaired=false;
 function repairJSON(s){const st=[];let inS=false,bs=false,cut=-1,cst=null;
@@ -809,7 +812,7 @@ function advance(){if(!S.stage&&S.sid)S.stage="cartes";const P=S.play;
 function nextLabel(){const P=S.play;
  if(P){const R=rounds(P.g);if(!P.end&&P.i<R.length){if(!P.reveal)return"Révéler la réponse";if(P.i+1<R.length)return P.g==="verif"?"Affirmation suivante":"Question suivante";return"Voir les scores"}return P.g==="verif"?"Passer au complément":P.g==="quiz"?"Voir le classement final":"Terminer le jeu"}
  switch(S.stage||"cartes"){case"cartes":{if(S.flip)return"Tout contrôler et compléter";const v=validState();return`Retourner les cartes maintenant (${v.n}/${v.t} validées)`}case"verif":return S.result?"Commencer la vérification":"";case"complement":return"Lancer le quiz";case"quiz":return"Lancer le quiz";default:return""}}
-function applyPack(d){const r=S.result&&typeof S.result==="object"?S.result:{};const keys=["resume","contexte","verification","chronologie","personnages","liens","anecdotes","a_debattre","pour_aller_plus_loin","sources","quiz","vrai_ou_legende","qui_est_qui","proces","ambiance"];
+function applyPack(d){const r=S.result&&typeof S.result==="object"?S.result:{};const keys=["a_retenir","resume","contexte","verification","chronologie","personnages","liens","anecdotes","a_debattre","pour_aller_plus_loin","sources","quiz","vrai_ou_legende","qui_est_qui","proces","ambiance"];
  for(const k of keys)if(d[k]!=null&&(!(Array.isArray(d[k]))||d[k].length))r[k]=d[k];
  S.result=JSON.parse(JSON.stringify(r));
  for(const x of arr(d.debats)){const id=str(x&&x.id,10).replace(/[\[\]\s]/g,"");const t=S.debats[id];if(!t)continue;Object.assign(t,{verdict:normV(x.verdict),explication:str(x.explication,1500),pour:arr(x.pour).slice(0,4).map(y=>str(y,300)),contre:arr(x.contre).slice(0,4).map(y=>str(y,300)),historiens:str(x.historiens,700),sources:cleanSrc(x.sources)})}
@@ -818,6 +821,7 @@ function applyPack(d){const r=S.result&&typeof S.result==="object"?S.result:{};c
 /* ================= résultats ================= */
 const VERD={exact:["exact","Exact"],vrai:["exact","Vrai"],"nuancé":["nuance","Nuancé"],nuance:["nuance","Nuancé"],faux:["faux","Faux"],"légende":["legende","Légende"],legende:["legende","Légende"],"débat":["debat","À débattre"]};
 function renderRes(){const r=S.result;if(!r){$("res").innerHTML="";return}let h="";const t=x=>esc(str(x,3000));
+ if(arr(r.a_retenir).length)h+=`<section class="retenir"><h3>Les 5 faits à retenir</h3><ol>${r.a_retenir.slice(0,5).map(x=>`<li>${t(x)}</li>`).join("")}</ol></section>`;
  if(r.resume)h+=`<section><h3>L'essentiel</h3>${str(r.resume,3000).split(/\n+/).map(p=>`<p>${esc(p)}</p>`).join("")}</section>`;
  if(arr(r.verification).length)h+=`<section><h3>Les cartes, vérifiées</h3><div class="verif">${r.verification.map(v=>{const k=VERD[String(v&&v.verdict||"").toLowerCase()]||VERD["débat"];return`<div class="v ${k[0]}"><span class="tag">${esc(k[1])}</span>${v.qui?` <span class="note">${t(v.qui)}</span>`:""}<div><q>${t(v.affirmation)}</q></div><div>${t(v.explication)}</div></div>`}).join("")}</div></section>`;
  if(r.contexte)h+=`<section><h3>Le contexte</h3><p>${t(r.contexte)}</p></section>`;
@@ -918,6 +922,7 @@ $("doneBtn").onclick=()=>{if(S.topic)act({t:"done.toggle",name:S.topic})};
 function fiche(x){const r=x.result||{};let t=`FRÉROT MENT DOUCEMENT — ${x.topic}${x.year!=null?" ("+fmtY(x.year)+")":""} — ${fD(x.date)}\n`;
  if(arr(x.cards).length)t+=`\nTOUR DE TABLE\n`+x.cards.map(c=>`• ${c.name||"?"} : ${c.text||"(dessin)"}`).join("\n")+"\n";
  const dl=Object.values(obj(x.debats)).sort((a,b)=>a.at-b.at);if(dl.length)t+=`\nVRAI, FAUX OU À DÉBATTRE\n`+dl.map(d=>`• « ${d.texte} » → ${d.verdict?(VL[d.verdict]||VL["débat"])[1]+" : "+d.explication:"pas encore jugé"}`).join("\n")+"\n";
+ if(arr(r.a_retenir).length)t+=`\nLES 5 FAITS À RETENIR\n`+r.a_retenir.slice(0,5).map((x,i)=>`${i+1}. ${x}`).join("\n")+"\n";
  if(r.resume)t+=`\nL'ESSENTIEL\n${r.resume}\n`;
  if(arr(r.chronologie).length)t+=`\nCHRONOLOGIE\n`+r.chronologie.map(c=>`• ${c.date} : ${c.fait}`).join("\n")+"\n";
  const s=cleanSrc(r.sources);if(s.length)t+=`\nSOURCES\n`+s.map(z=>`• ${z.titre} ${z.url}`).join("\n")+"\n";
@@ -997,7 +1002,8 @@ function tvDebats(){const l=Object.values(S.debats).sort((a,b)=>b.at-a.at).slice
 function tvWait(){return`<div class="tvcenter"><h2 class="tvh">Claude contrôle et complète…</h2><div class="tvloupe" aria-hidden="true"><i></i></div><p class="tvhint">Sur un téléphone : « Tout contrôler et compléter », collez dans Claude, puis recollez sa réponse dans l'appli.</p></div>`}
 function tvRes(){const r=S.result;if(!r)return`<div class="tvcenter"><h2 class="tvh">Claude n'a pas encore rendu son enquête</h2><p class="tvhint">Sur un téléphone : « Tout contrôler et compléter », puis recollez la réponse.</p></div>`;
  const ch=arr(r.chronologie).slice(0,8);
- return`<div class="tvres"><div><h2 class="tvh">L'essentiel</h2><p class="tvbody">${esc(str(r.resume,1200))}</p></div>${ch.length?`<div><h2 class="tvh">Chronologie</h2><ol class="tvchrono">${ch.map(c=>`<li><b>${esc(str(c&&c.date,40))}</b><span>${esc(str(c&&c.fait,200))}</span></li>`).join("")}</ol></div>`:""}</div>`}
+ const ar=arr(r.a_retenir).slice(0,5);
+ return`<div class="tvres"><div><h2 class="tvh">${ar.length?"Les 5 faits à retenir":"L'essentiel"}</h2>${ar.length?`<ol class="tvretenir">${ar.map((x,i)=>`<li><b>${i+1}</b><span>${esc(str(x,240))}</span></li>`).join("")}</ol>`:`<p class="tvbody">${esc(str(r.resume,1200))}</p>`}</div>${ch.length?`<div><h2 class="tvh">Chronologie</h2><ol class="tvchrono">${ch.map(c=>`<li><b>${esc(str(c&&c.date,40))}</b><span>${esc(str(c&&c.fait,200))}</span></li>`).join("")}</ol></div>`:""}</div>`}
 function tvRank(){const l=Object.keys(S.players).map(c=>[c,+S.scores[c]||0]).sort((a,b)=>b[1]-a[1]);const mx=Math.max(1,...l.map(x=>x[1]));
  if(!l.length)return`<div class="tvcenter"><h2 class="tvh">Classement</h2><p class="tvhint">Personne n'a encore joué.</p></div>`;
  return`<h2 class="tvh">Classement</h2><div class="tvrank">${l.map(([c,n],i)=>`<div class="tvr" style="--pc:${pcol(c)}"><span class="pos">${i+1}</span><span class="nm">${esc(nameOf(c))}</span><span class="bar"><i style="width:${n/mx*100}%"></i></span><b>${n}</b></div>`).join("")}</div>`}
