@@ -628,7 +628,7 @@ function apply(a){
   case"deb.add":{if(!S.sid)return;const t=str(a.texte,400).trim();if(!t)return;const id=rid(6);S.debats[id]={id,by:cid,texte:t,votes:{},verdict:null,revealed:false,at:Date.now()};break}
   case"deb.vote":{const d=S.debats[str(a.did,10)];if(!d)return;if(a.v===1||a.v===-1){if(d.votes[cid]===a.v)delete d.votes[cid];else d.votes[cid]=a.v}break}
   case"deb.rm":{const d=S.debats[str(a.did,10)];if(d)delete S.debats[d.id];break}
-  case"ans":{const P=S.play;if(!P||P.reveal||a.g!==P.g||a.i!==P.i)return;const k=P.g+":"+P.i;S.answers[k]=obj(S.answers[k]);S.answers[k][cid]=+a.c;break}
+  case"ans":{const P=S.play;if(!P||P.reveal||a.g!==P.g||a.i!==P.i)return;const k=P.g+":"+P.i;S.answers[k]=obj(S.answers[k]);S.answers[k][cid]=+a.c;checkAllAnswered();break}
   case"launch":{const t=str(a.topic,200).trim();if(!t)return;doLaunch(t,typeof a.year==="number"?a.year:null);return}
   case"topic.rm":{const i=topics().findIndex(x=>x[0]===a.name);if(i<0)return;topics().splice(i,1);break}
   case"topic.reset":S.topics=TOPICS.map(t=>t.slice());break;
@@ -791,6 +791,9 @@ $("pasteGo").onclick=()=>{let d;try{d=extractJSON($("pasteIn").value)}catch(e){$
  if(!S.sid){$("pasteStatus").textContent="Lance d'abord un sujet.";return}
  const n=arr(d.debats).filter(x=>x&&S.debats[str(x.id,10).replace(/[\[\]\s]/g,"")]).length;act({t:"pack",d});$("pasteIn").value="";$("pasteStatus").textContent=`C'est bon : ${n} verdict${n>1?"s":""} prêt${n>1?"s":""} à révéler, résultats et jeux envoyés à tout le monde.`+(lastRepaired?" La réponse était coupée à la fin : j'ai gardé tout ce qui était lisible.":"")};
 $("pasteClip").onclick=async()=>{try{const t=await navigator.clipboard.readText();if(!t){$("pasteStatus").textContent="Le presse-papiers est vide.";return}$("pasteIn").value=t;$("pasteGo").click()}catch(e){$("pasteStatus").textContent="Collage automatique refusé : appuie longuement dans la case, puis « Coller »."}};
+let ansT=0;function checkAllAnswered(){const P=S.play;if(!isHost||!P||P.reveal||P.end)return;const ids=Object.keys(S.players).filter(c=>c===L.me.cid?!TV:!!who[c]);const A=obj(S.answers[P.g+":"+P.i]);
+ if(!ids.length||!ids.every(c=>A[c]!=null))return;clearTimeout(ansT);const g=P.g,i=P.i;
+ ansT=setTimeout(()=>{const Q=S.play;if(!Q||Q.reveal||Q.g!==g||Q.i!==i)return;const m=rounds(g)[i];if(!m)return;const B=obj(S.answers[g+":"+i]);for(const c in B)if(B[c]===m.bonne)S.scores[c]=(+S.scores[c]||0)+1;Q.reveal=true;pubState(true)},1500)}
 function flowKey(){const P=S.play;return[S.sid,S.stage,S.flip,S.result?1:0,P?[P.g,P.i,P.reveal,P.end].join(":"):""].join("|")}
 function startPlay(g){for(const k in S.answers)if(k.startsWith(g+":"))delete S.answers[k];S.play={g,i:0,reveal:false,end:false};S.tv="auto";S.focus=null}
 function startStage(){if(S.stage==="verif"){if(!S.result)return;if(rounds("verif").length)startPlay("verif");else{S.stage="complement";S.tv="auto"}}
@@ -879,7 +882,7 @@ function renderPlay(){const P=S.play;if(!P){$("play").innerHTML="";return}const 
   return`<button type="button" class="opt${cl}" data-ans="${j}" ${P.reveal?"disabled":""}><span>${esc(o.label)}</span>${who.length?`<small>${who.map(esc).join(", ")}</small>`:""}</button>`};
  $("play").innerHTML=`<div class="qeq"><div class="round">${esc(GAMES[P.g])} · ${P.g==="verif"?"affirmation":"manche"} ${P.i+1} / ${R.length}</div>${P.g==="verif"&&!P.reveal?`<p class="note" style="margin:0">D'après toi, c'est…</p>`:""}<h3>${esc(m.q)}</h3>
   <div class="${P.g==="qeq"?"faces":"opts2"}">${m.opts.map(opt).join("")}</div>
-  ${P.reveal?`<p style="margin:12px 0 0"><strong>${my==null?"":my===m.bonne?"Bien joué ! +1":"Raté !"}</strong> ${esc(m.expl)}</p>`:`<p class="status" style="margin-top:10px">${my!=null?"Réponse envoyée, tu peux encore changer. ":""}${nAns} / ${nP} ont répondu</p>`}
+  ${P.reveal?`<p style="margin:12px 0 0"><strong>${my==null?"":my===m.bonne?"Bien joué ! +1":"Raté !"}</strong> ${esc(m.expl)}</p>`:`<p class="status" style="margin-top:10px">${my!=null?"Réponse envoyée, tu peux encore changer. ":""}${nAns} / ${nP} ont répondu. L'explication s'affiche dès que tout le monde a voté.</p>`}
   <div class="actions">${P.reveal?`<button type="button" class="btn" data-next>${P.i+1<R.length?"Manche suivante":"Fin du jeu"}</button>`:`<button type="button" class="btn sun" data-reveal2>Révéler la réponse</button>`}<button type="button" class="btn ghost" data-stop>Arrêter</button></div>
   ${P.g==="qeq"?`<p class="note" style="margin-top:10px">Portraits dessinés pour le jeu : ce sont les indices qui comptent.</p>`:""}</div>`}
 $("play").onclick=e=>{const P=S.play;if(!P)return;const b=e.target.closest("button");if(!b)return;
@@ -1004,7 +1007,7 @@ function tvGame(){const P=S.play,R=rounds(P.g);if(P.end||P.i>=R.length)return tv
   if(P.g==="qeq")return`<div class="tvopt face${ok?" ok":""}${dim?" dim":""}">${face(o.face,j)}<ul>${o.indices.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${P.reveal?`<b>${esc(o.nom)}</b>`:""}${ws.length?`<small>${ws.map(esc).join(", ")}</small>`:""}</div>`;
   return`<div class="tvopt c${j}${ok?" ok":""}${dim?" dim":""}"><span class="lt">${L4[j]||""}</span><span class="tx">${esc(o.label)}</span>${ws.length?`<small>${ws.map(esc).join(", ")}</small>`:""}</div>`}).join("");
  return`<div class="tvgame"><p class="tvsmall">${esc(GAMES[P.g])} · ${P.g==="verif"?"affirmation":"manche"} ${P.i+1} / ${R.length}</p><h2 class="tvq">${esc(m.q)}</h2>${P.g==="verif"&&P.reveal?`<div class="tvstampline"><span class="stamp ${(VL[m.verdict]||VL["débat"])[0]}">${esc((VL[m.verdict]||VL["débat"])[1])}</span></div>`:""}<div class="tvopts${P.g==="qeq"?" faces":""}">${opts}</div>
-  ${P.reveal?`<p class="tvexpl">${esc(m.expl)}</p>`:`<p class="tvhint">${nA} / ${nP} ont répondu sur leur téléphone</p>`}</div>`}
+  ${P.reveal?`<p class="tvexpl">${esc(m.expl)}</p>`:`<p class="tvhint">${nA} / ${nP} ont voté sur leur téléphone. Le verdict tombe dès que tout le monde a voté.</p>`}</div>`}
 let tvT=0;function renderTV(){if(!TV)return;cancelAnimationFrame(tvT);tvT=requestAnimationFrame(drawTV)}
 function drawTV(){if(!TV)return;
  $("tvTopic").textContent=S.topic?(S.topic+(S.year!=null?" · "+fmtY(S.year):"")):"";$("tvCode").textContent=ROOM.toUpperCase();
