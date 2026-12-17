@@ -213,6 +213,110 @@ details.help li{margin-bottom:8px}
 .mbox{background:var(--bg);color:var(--ink);border-radius:28px;padding:22px;max-width:420px;width:100%;text-align:center;box-shadow:0 10px 0 rgba(0,0,0,.15)}
 .qr{background:#fff;border-radius:18px;padding:10px;margin:14px auto 6px;max-width:300px}.qr svg{display:block;width:100%;height:auto}
 details.card summary{cursor:pointer;min-height:40px;display:flex;align-items:center;gap:8px;white-space:normal}
+
+/* ---------- télécommande ---------- */
+.remote{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--grape);color:#fff;border-radius:0 0 20px 20px;padding:8px 12px;margin:-10px 0 18px;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.remote .rl{font-weight:800;font-size:14px}
+.rbtns{display:flex;gap:6px;overflow-x:auto;flex:1;scrollbar-width:none}.rbtns::-webkit-scrollbar{display:none}
+.rbtns button{flex:none;border:0;border-radius:99px;padding:6px 13px;min-height:36px;background:rgba(255,255,255,.16);color:#fff;font-weight:700;font-size:14px}
+.rbtns button.on{background:#fff;color:#2a2140}
+.rbtns button.flip{background:var(--sun);color:#2a2140}.rbtns button.flip.on{background:#fff}
+.tvbtn{background:rgba(255,255,255,.14)!important;color:#fff!important;border:2px solid rgba(255,255,255,.4)!important;box-shadow:none!important}
+.vote button[data-focus]{background:var(--sky);color:#fff}
+/* ---------- écran télé ---------- */
+.tv{position:fixed;inset:0;z-index:7;color:#fff;background-color:#5a3be0;background-image:radial-gradient(circle at 12% 18%,rgba(255,201,60,.5) 0 .45vw,transparent .5vw),radial-gradient(circle at 82% 12%,rgba(255,111,163,.5) 0 .5vw,transparent .55vw),radial-gradient(circle at 64% 78%,rgba(46,211,160,.45) 0 .45vw,transparent .5vw),radial-gradient(circle at 30% 70%,rgba(63,182,255,.45) 0 .35vw,transparent .4vw);background-size:28vw 22vw;display:grid;grid-template-rows:auto auto minmax(0,1fr);padding:2vw 3vw 1.6vw;gap:1vw;overflow:hidden;font-size:1.25vw}
+.tvtop{display:flex;align-items:center;gap:2vw}
+.tvbrand{font-family:"Fredoka",sans-serif;font-weight:700;font-size:2.4vw;white-space:nowrap}.tvbrand span{color:var(--sun)}
+.tvtopic{flex:1;font-family:"Fredoka",sans-serif;font-weight:600;font-size:2.4vw;text-align:center;background:#fff;color:#2a2140;border-radius:99px;padding:.5vw 1.5vw;box-shadow:0 .35vw 0 rgba(0,0,0,.15);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tvtopic:empty{visibility:hidden}
+.tvjoin{display:flex;align-items:center;gap:.8vw;background:rgba(255,255,255,.14);border-radius:1.2vw;padding:.5vw .9vw .5vw .5vw}
+.tvjoin span{display:block;font-size:.95vw;opacity:.9}.tvjoin b{font-family:"Fredoka";font-size:1.6vw;letter-spacing:.05em}
+.tvqr{width:5.2vw;background:#fff;border-radius:.6vw;padding:.3vw}.tvqr svg{display:block;width:100%;height:auto}
+.tvplayers{display:flex;flex-wrap:wrap;gap:.6vw}
+.tvp{display:inline-flex;align-items:center;gap:.5vw;background:#fff;color:#2a2140;border-radius:99px;padding:.3vw .9vw .3vw .3vw;font-weight:800;font-size:1.15vw}
+.tvp i{display:grid;place-items:center;width:2vw;height:2vw;border-radius:50%;background:var(--pc);color:#fff;font-style:normal;font-family:"Fredoka"}
+.tvp.off{opacity:.55}
+.tvstage{min-height:0;display:flex;flex-direction:column;gap:1.2vw;overflow:hidden}
+.tvh{font-family:"Fredoka";font-weight:600;font-size:2.6vw;margin:0}
+.tvsmall{font-size:1.15vw;opacity:.9;margin:0}
+.tvhint{font-size:1.4vw;font-weight:700;color:var(--sun);margin:0;text-align:center}
+.tvbody{font-size:1.55vw;line-height:1.45;margin:0}
+.tvcenter{flex:1;display:grid;place-content:center;gap:1.5vw;text-align:center}
+.tvnet{position:fixed;left:50%;bottom:1vw;transform:translateX(-50%);background:var(--sun);color:#2a2140;font-weight:800;border-radius:99px;padding:.3vw 1vw;font-size:1vw}.tvnet:empty{display:none}
+.tvexit{position:fixed;right:1vw;bottom:1vw;background:rgba(255,255,255,.1);border:0;color:#fff;border-radius:99px;padding:.4vw 1vw;font-size:.85vw;opacity:.35}.tvexit:hover{opacity:1}
+/* frise */
+.tvsplit{display:grid;grid-template-columns:minmax(0,1fr) 27vw;gap:3vw;flex:1;min-height:0}
+.tvleft{display:flex;flex-direction:column;gap:1.6vw;min-height:0}
+.tvfrise{position:relative;height:6vw;margin-top:1vw}
+.tvband{position:absolute;left:0;right:0;top:1.2vw;height:1.3vw;display:flex;border-radius:1vw;overflow:hidden}.tvband i{flex:1}
+.tvdot{position:absolute;top:.75vw;width:2.2vw;height:2.2vw;margin-left:-1.1vw;border-radius:50%;background:var(--ec);border:.3vw solid #fff;box-shadow:0 .2vw 0 rgba(0,0,0,.2)}
+.tvdot.done{background:var(--mint)}.tvdot.on{transform:scale(1.4);background:#fff;border-color:var(--pink)}
+.tvnames{position:absolute;left:0;right:0;top:3.6vw;display:flex;font-size:1vw;font-weight:800}.tvnames span{flex:1;padding-right:.4vw}
+.tvchips{display:flex;flex-wrap:wrap;gap:.5vw;align-content:flex-start;overflow:hidden;min-height:0}
+.tvchip{background:#fff;color:#2a2140;border-radius:99px;padding:.35vw .9vw;font-weight:800;font-size:1.05vw;box-shadow:inset 0 -.3vw 0 var(--ec)}
+.tvchip.done{background:#d8f8ec}.tvchip.done::after{content:" ✓";color:#13a77a}
+.tvright{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2vw;text-align:center}
+.tvbigqr{width:22vw;background:#fff;border-radius:1.6vw;padding:1vw;box-shadow:0 .6vw 0 rgba(0,0,0,.15)}.tvbigqr svg{display:block;width:100%;height:auto}
+/* cartes */
+.tvcards{display:grid;gap:1.4vw;flex:1;min-height:0;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}
+.tvcards.n1{grid-template-columns:minmax(0,1fr)}.tvcards.n2,.tvcards.n4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tvcard{background:#fff;color:#2a2140;border-radius:1.6vw;padding:1.2vw 1.4vw;border:.35vw solid var(--pc);box-shadow:0 .5vw 0 rgba(0,0,0,.15);display:flex;flex-direction:column;gap:.6vw;min-height:0;overflow:hidden}
+.tvcard b{font-family:"Fredoka";font-size:1.8vw;color:var(--pc)}
+.tvcard p{margin:0;font-size:1.5vw;line-height:1.35;white-space:pre-wrap;overflow:hidden}
+.tvcard canvas{width:100%;aspect-ratio:10/7;max-height:100%;min-height:0;border-radius:1vw;background:#fff;border:.15vw solid #ece6f7;object-fit:contain}
+.tvcards.n1 .tvcard p,.tvcards.n2 .tvcard p,.tvcards.n3 .tvcard p,.tvcards.n4 .tvcard p{font-size:2vw}
+.qrfb{color:#2a2140;font-size:1.1vw;word-break:break-all;margin:0}
+.tvcard.back{background:var(--pc);color:#fff;align-items:center;justify-content:center;text-align:center;border-color:#fff}
+.tvcard.back b{color:#fff;font-size:2vw}.tvcard.back .q{font-family:"Fredoka";font-size:6vw;line-height:1}.tvcard.back em{font-style:normal;font-weight:800;font-size:1.3vw}
+/* débats */
+.tvdeb{flex:1;display:flex;flex-direction:column;justify-content:center;gap:1.4vw;max-width:80vw;margin:0 auto;width:100%}
+.tvstmt{font-family:"Fredoka";font-weight:600;font-size:3.6vw;line-height:1.12;margin:0;text-wrap:balance}
+.tvvote{display:flex;height:2.4vw;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.15);font-weight:800;font-size:1vw}
+.tvvote.big{height:3.6vw;font-size:1.4vw}
+.tvvote .vy{background:var(--mint);color:#06372a;display:flex;align-items:center;padding:0 1vw;min-width:0}.tvvote .vn{background:var(--pink);color:#fff;display:flex;align-items:center;justify-content:flex-end;padding:0 1vw;min-width:0}
+.tvvote span{white-space:nowrap;overflow:hidden}
+.tvvote.empty{align-items:center;padding:0 1vw;opacity:.8}
+.tvverdict{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2vw;align-items:start;background:#fff;color:#2a2140;border-radius:1.6vw;padding:1.6vw}
+.tvpc{display:grid;grid-template-columns:1fr 1fr;gap:1.5vw;margin:1vw 0}.tvpc b{display:block;font-size:1.1vw;color:#6e6488}.tvpc p{margin:.2vw 0;font-size:1.25vw}
+.tvverdict .tvsmall{color:#6e6488;opacity:1}
+.stamp{display:inline-block;font-family:"Fredoka";font-weight:700;font-size:3.4vw;padding:.6vw 1.6vw;border:.45vw solid currentColor;border-radius:1.2vw;transform:rotate(-8deg);text-transform:uppercase;letter-spacing:.03em;background:#fff}
+.stamp.exact{color:#13a77a}.stamp.faux{color:#e0393f}.stamp.nuance{color:#c98a00}.stamp.legende{color:#7f4fe6}.stamp.debat{color:#1b8fd6}
+.stamp.sm{font-size:1.4vw;padding:.3vw .8vw;border-width:.25vw;transform:rotate(-5deg)}
+@media(prefers-reduced-motion:no-preference){.tvverdict .stamp{animation:stamp .5s cubic-bezier(.2,1.6,.4,1) both}@keyframes stamp{from{transform:rotate(-8deg) scale(2.6);opacity:0}to{transform:rotate(-8deg) scale(1);opacity:1}}}
+.tvdebs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2vw;flex:1;min-height:0;grid-auto-rows:min-content}
+.tvd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1vw;align-items:center;background:rgba(255,255,255,.12);border-radius:1.4vw;padding:1vw 1.2vw}
+.tvd p{margin:.2vw 0 .6vw;font-size:1.5vw;font-weight:700}
+.pending{font-weight:800;font-size:1.1vw;background:rgba(255,255,255,.2);border-radius:99px;padding:.3vw .8vw;white-space:nowrap}
+/* résultats */
+.tvres{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:3vw;flex:1;min-height:0}
+.tvres>div{display:flex;flex-direction:column;gap:1vw;min-height:0;overflow:hidden}
+.tvchrono{list-style:none;margin:0;padding:0;display:grid;gap:.6vw}
+.tvchrono li{display:grid;grid-template-columns:8vw minmax(0,1fr);gap:1vw;background:rgba(255,255,255,.12);border-radius:1vw;padding:.6vw 1vw;font-size:1.3vw}
+.tvchrono b{color:var(--sun)}
+/* classement */
+.tvrank{display:grid;gap:1vw;max-width:70vw;width:100%;margin:0 auto}
+.tvr{display:grid;grid-template-columns:3.4vw 14vw minmax(0,1fr) 4vw;align-items:center;gap:1.2vw;background:#fff;color:#2a2140;border-radius:99px;padding:.6vw 1.6vw .6vw .6vw;font-size:1.6vw;font-weight:800}
+.tvr .pos{display:grid;place-items:center;width:3.2vw;height:3.2vw;border-radius:50%;background:var(--pc);color:#fff;font-family:"Fredoka"}
+.tvr:first-child .pos{background:var(--sun);color:#2a2140}
+.tvr .bar{height:1.2vw;background:#efeaf9;border-radius:99px;overflow:hidden}.tvr .bar i{display:block;height:100%;background:var(--pc);border-radius:99px}
+.tvr b{font-family:"Fredoka";font-size:2.2vw;text-align:right;color:var(--pinkD)}
+/* jeux */
+.tvgame{flex:1;display:flex;flex-direction:column;gap:1.2vw;min-height:0}
+.tvq{font-family:"Fredoka";font-weight:600;font-size:3.2vw;line-height:1.12;margin:0;text-wrap:balance}
+.tvopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2vw;flex:1;min-height:0;grid-auto-rows:minmax(0,1fr)}
+.tvopts.faces{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tvopt{display:flex;align-items:center;gap:1.2vw;border-radius:1.6vw;padding:1vw 1.4vw;color:#2a2140;background:#fff;font-weight:800;font-size:2vw;box-shadow:0 .5vw 0 rgba(0,0,0,.15);position:relative;transition:opacity .3s,transform .3s;min-height:0}
+.tvopt .lt{display:grid;place-items:center;flex:none;width:3.6vw;height:3.6vw;border-radius:1vw;color:#fff;font-family:"Fredoka"}
+.tvopt.c0 .lt{background:var(--pink)}.tvopt.c1 .lt{background:var(--sky)}.tvopt.c2 .lt{background:#e0a800}.tvopt.c3 .lt{background:var(--mint)}.tvopt.c4 .lt{background:#a77bff}
+.tvopt small{position:absolute;right:1vw;bottom:.6vw;font-size:1vw;color:#6e6488;font-weight:700}
+.tvopt.ok{outline:.45vw solid var(--mint);outline-offset:-.45vw;background:#e3fbf2}.tvopt.dim{opacity:.35}
+.tvopt.face{flex-direction:column;justify-content:flex-start;text-align:center;font-size:1.2vw;padding:1vw}
+.tvopt.face svg{width:85%;max-height:58%;height:auto}
+.tvopt.face ul{list-style:none;margin:0;padding:0;font-size:1.5vw;font-weight:700;line-height:1.35}
+.tvopt.face b{font-family:"Fredoka";font-size:1.6vw;color:#13a77a}
+.tvopt.face small{position:static}
+.tvexpl{font-size:1.6vw;font-weight:700;margin:0;text-align:center}
+@media(max-aspect-ratio:4/3){.tv{font-size:2vw}.tvsplit,.tvres{grid-template-columns:minmax(0,1fr)}.tvright{display:none}.tvopts.faces{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -265,6 +369,7 @@ details.card summary{cursor:pointer;min-height:40px;display:flex;align-items:cen
  <h1 class="ltitle">Frérot ment <span>doucement</span></h1>
  <p class="lsub" id="lsub">Les soirées histoire entre potes : chacun raconte ce qu'il sait, Claude démêle le vrai du faux.</p>
  <form class="enter" id="enterForm"><input id="enterName" placeholder="Ton prénom" maxlength="40" aria-label="Ton prénom" autocomplete="given-name"><button class="btn sun" type="submit" id="enterBtn">Créer une soirée</button></form>
+ <div class="enter"><button type="button" class="btn ghost tvbtn" id="tvBtn">Projeter sur la télé</button></div>
  <div class="enter hidden" id="resumeRow"><button type="button" class="btn ghost" id="resumeBtn">Reprendre ma soirée en cours</button></div>
  <p class="lnote" id="liveNote" role="status"></p>
  <div class="lsteps">
@@ -299,6 +404,7 @@ details.card summary{cursor:pointer;min-height:40px;display:flex;align-items:cen
 
 <main class="band">
  <div class="wrap">
+  <div class="remote hidden" id="remote"><span class="rl">Sur la télé :</span><div class="rbtns" id="rbtns"></div></div>
   <div id="noTopic" class="wait"><h2 id="waitTitle">En attente du sujet…</h2><p class="lead" id="waitTxt">L'hôte va choisir un sujet sur la frise. Il s'affichera ici tout seul.</p></div>
 
   <div id="session" class="hidden">
@@ -386,6 +492,18 @@ details.card summary{cursor:pointer;min-height:40px;display:flex;align-items:cen
 </main>
 </div>
 
+<div id="tv" class="tv hidden" aria-live="polite">
+ <div class="tvtop">
+  <div class="tvbrand">Frérot ment <span>doucement</span></div>
+  <div class="tvtopic" id="tvTopic"></div>
+  <div class="tvjoin"><div class="tvqr" id="tvQrSmall"></div><div><span>Pour jouer, scannez</span><b id="tvCode"></b></div></div>
+ </div>
+ <div class="tvplayers" id="tvPlayers"></div>
+ <div class="tvstage" id="tvStage"></div>
+ <div class="tvnet" id="tvNet"></div>
+ <button type="button" class="tvexit" id="tvExit">Quitter le mode télé</button>
+</div>
+
 <div class="modal hidden" id="qrModal" role="dialog" aria-modal="true" aria-labelledby="qrTitle">
  <div class="mbox">
   <h2 id="qrTitle">Scannez pour jouer</h2>
@@ -436,8 +554,8 @@ L.carnet=arr(L.carnet);L.done=obj(L.done);if(!Array.isArray(L.topics))L.topics=n
 const saveL=()=>{try{localStorage.setItem(LS,JSON.stringify(L))}catch(e){}};
 const qs=new URLSearchParams(location.search);
 let ROOM=(qs.get("r")||"").replace(/[^a-z0-9]/g,"").slice(0,16),BI=Math.max(0,Math.min(BROKERS.length-1,+qs.get("b")||0));
-let isHost=false,client=null,base="",online=false,S=fresh(),cards={},who={},editing=false,filt="all",showList=null,lastSid=0;
-function fresh(){return{v:1,hostName:"",sid:0,topic:"",year:null,date:"",debats:{},result:null,players:{},scores:{},play:null,answers:{},topics:null,done:{}}}
+let TV=false,isHost=false,client=null,base="",online=false,S=fresh(),cards={},who={},editing=false,filt="all",showList=null,lastSid=0;
+function fresh(){return{v:1,hostName:"",sid:0,topic:"",year:null,date:"",debats:{},result:null,players:{},scores:{},play:null,answers:{},topics:null,done:{},tv:"auto",focus:null,flip:false}}
 const topics=()=>{if(!Array.isArray(S.topics))S.topics=(Array.isArray(L.topics)?L.topics:TOPICS).map(t=>t.slice());return S.topics};
 const isDone=t=>!!S.done[t];
 let carnetList=[];
@@ -455,7 +573,7 @@ function connect(){
  let opened=false;
  client=lib.connect(BROKERS[BI],{clientId:"fmd_"+rid(12),clean:true,keepalive:30,reconnectPeriod:3000,connectTimeout:9000,will:{topic:base+"who/"+L.me.cid,payload:"",qos:0,retain:true}});
  client.on("connect",()=>{opened=true;online=true;setNet();client.subscribe(base+"#");announce();
-  if(isHost){S.players[L.me.cid]=myName();pubState(true);pubCarnet()}else act({t:"join",name:myName()});
+  if(isHost){if(!TV)S.players[L.me.cid]=myName();pubState(true);pubCarnet()}else if(!TV)act({t:"join",name:myName()});
   if(mine())pubCard(true)});
  client.on("close",()=>{if(online){online=false;setNet("Connexion perdue, on réessaie…")}});
  client.on("offline",()=>{online=false;setNet("Hors ligne, on réessaie…")});
@@ -463,12 +581,12 @@ function connect(){
  client.on("message",(t,p)=>{if(!String(t).startsWith(base))return;let txt=typeof p==="string"?p:(p&&p.toString?p.toString():"");onMsg(String(t).slice(base.length),txt)});
  if(isHost)setTimeout(()=>{if(!opened&&BI<BROKERS.length-1){BI++;saveHost();setUrl();toast("Premier relais injoignable, on essaie le second.");connect()}},10000);
 }
-function announce(){pub("who/"+L.me.cid,{name:myName(),host:isHost,t:Date.now()},true)}
+function announce(){pub("who/"+L.me.cid,{name:TV?"Télé":myName(),host:isHost,tv:TV,t:Date.now()},true)}
 function onMsg(sub,txt){
  let d=null;if(txt){try{d=JSON.parse(txt)}catch(e){return}}
- if(sub==="state"){if(isHost||!d)return;S=cleanState(d);if(L.mine.sid!==S.sid&&S.sid)newMine();renderAll();return}
+ if(sub==="state"){if(isHost||!d)return;S=cleanState(d);if(!TV&&L.mine.sid!==S.sid&&S.sid)newMine();renderAll();return}
  if(sub.startsWith("card/")){const cid=sub.slice(5);if(cid===L.me.cid)return;if(!d)delete cards[cid];else cards[cid]=cleanCard(d,cid);renderOthers();renderScore();return}
- if(sub.startsWith("who/")){const cid=sub.slice(4);if(!d)delete who[cid];else who[cid]={name:str(d.name,40),host:d.host===true};renderHere();return}
+ if(sub.startsWith("who/")){const cid=sub.slice(4);if(cid===L.me.cid)return;if(!d)delete who[cid];else{who[cid]={name:str(d.name,40),host:d.host===true,tv:d.tv===true};if(isHost&&!who[cid].tv&&who[cid].name&&S.players[cid]!==who[cid].name){S.players[cid]=who[cid].name;pubState()}}renderHere();renderRemote();if(TV)renderTV();return}
  if(sub==="carnet"){if(isHost)return;carnetList=arr(d&&d.list).slice(0,60).map(x=>({sid:+x.sid||0,topic:str(x.topic,200),date:str(x.date,10),fiche:str(x.fiche,20000)}));renderCarnet();return}
  if(sub==="act"&&isHost&&d)apply(d);
 }
@@ -494,9 +612,12 @@ function apply(a){
   case"topic.rm":{const i=topics().findIndex(x=>x[0]===a.name);if(i<0)return;topics().splice(i,1);break}
   case"topic.reset":S.topics=TOPICS.map(t=>t.slice());break;
   case"done.toggle":{const t=str(a.name,200);if(!t)return;if(S.done[t])delete S.done[t];else S.done[t]=S.date||new Date().toISOString().slice(0,10);break}
-  case"reveal":{const d=S.debats[str(a.did,10)];if(!d||!d.verdict)return;d.revealed=true;break}
-  case"revealAll":for(const id in S.debats)if(S.debats[id].verdict)S.debats[id].revealed=true;break;
-  case"play.start":{const g=str(a.g,8);if(!GAMES[g]||!rounds(g).length)return;for(const k in S.answers)if(k.startsWith(g+":"))delete S.answers[k];S.play={g,i:0,reveal:false,end:false};break}
+  case"reveal":{const d=S.debats[str(a.did,10)];if(!d||!d.verdict)return;d.revealed=true;S.focus=d.id;S.tv="auto";break}
+  case"revealAll":for(const id in S.debats)if(S.debats[id].verdict)S.debats[id].revealed=true;S.focus=null;S.tv="debats";break;
+  case"tv":{const v=str(a.v,12);if(!["auto","frise","cartes","debats","resultats","classement"].includes(v))return;S.tv=v;if(v==="auto")S.focus=null;break}
+  case"focus":{const d=S.debats[str(a.did,10)];if(!d)return;S.focus=d.id;S.tv="auto";break}
+  case"flip":S.flip=a.v===true;break;
+  case"play.start":{const g=str(a.g,8);if(!GAMES[g]||!rounds(g).length)return;for(const k in S.answers)if(k.startsWith(g+":"))delete S.answers[k];S.play={g,i:0,reveal:false,end:false};S.tv="auto";break}
   case"play.reveal":{const P=S.play;if(!P||P.reveal||a.i!==P.i||a.g!==P.g)return;const m=rounds(P.g)[P.i];if(!m)return;const A=obj(S.answers[P.g+":"+P.i]);for(const c in A)if(A[c]===m.bonne)S.scores[c]=(+S.scores[c]||0)+1;P.reveal=true;break}
   case"play.next":{const P=S.play;if(!P||!P.reveal||a.i!==P.i||a.g!==P.g)return;P.i++;P.reveal=false;if(P.i>=rounds(P.g).length)P.end=true;break}
   case"play.stop":S.play=null;break;
@@ -510,7 +631,7 @@ function launch(topic,year){act({t:"launch",topic,year});document.getElementById
 function doLaunch(topic,year){
  archive();
  if(!topics().some(t=>t[0]===topic)){topics().push([topic,year]);topics().sort((a,b)=>(a[1]??99999)-(b[1]??99999))}
- Object.assign(S,{sid:Date.now(),topic,year,date:new Date().toISOString().slice(0,10),debats:{},result:null,play:null,answers:{}});
+ Object.assign(S,{sid:Date.now(),topic,year,date:new Date().toISOString().slice(0,10),debats:{},result:null,play:null,answers:{},tv:"auto",focus:null,flip:false});
  newMine();pubState(true);
 }
 function archive(){if(!S.sid)return;const snap=JSON.parse(JSON.stringify({sid:S.sid,topic:S.topic,year:S.year,date:S.date,debats:S.debats,result:S.result,cards:Object.values(cards).concat(mine()?[mine()]:[]).filter(c=>c.sid===S.sid&&(c.text||c.strokes.length)).map(c=>({name:c.name,text:c.text}))}));
@@ -530,12 +651,13 @@ function cleanState(d){const s=fresh();s.hostName=str(d.hostName,40);s.sid=+d.si
  for(const k in obj(d.answers)){s.answers[str(k,20)]={};for(const c in obj(d.answers[k]))s.answers[k][str(c,20)]=+d.answers[k][c]}
  if(Array.isArray(d.topics))s.topics=d.topics.filter(t=>Array.isArray(t)&&typeof t[0]==="string").slice(0,200).map(t=>[t[0].slice(0,200),typeof t[1]==="number"?t[1]:null]);
  for(const k in obj(d.done))s.done[str(k,200)]=str(d.done[k],10);
+ s.tv=["auto","frise","cartes","debats","resultats","classement"].includes(d.tv)?d.tv:"auto";s.focus=d.focus?str(d.focus,10):null;s.flip=d.flip===true;
  return s}
 function cleanCard(d,cid){return{cid,sid:+d.sid||0,name:str(d.name,40),text:str(d.text),strokes:arr(d.strokes).filter(s=>s&&Array.isArray(s.p)).map(s=>({c:COLORS.includes(s.c)||s.c===ERASER?s.c:COLORS[0],w:+s.w>0&&+s.w<60?+s.w:4,p:s.p.filter(n=>typeof n==="number")}))}}
 
 /* ================= ma carte ================= */
 const mine=()=>L.mine&&L.mine.sid===S.sid&&S.sid?L.mine:null;
-function newMine(){L.mine={cid:L.me.cid,sid:S.sid,name:myName(),text:"",strokes:[]};saveL();pubCard(true);UI.tab="t"}
+function newMine(){if(TV){L.mine={};saveL();return}L.mine={cid:L.me.cid,sid:S.sid,name:myName(),text:"",strokes:[]};saveL();pubCard(true);UI.tab="t"}
 let cardT=0;function pubCard(now){saveL();const m=mine();if(!m)return;clearTimeout(cardT);const go=()=>pub("card/"+L.me.cid,{sid:m.sid,name:myName(),text:m.text,strokes:m.strokes},true);if(now)go();else cardT=setTimeout(go,350)}
 const UI={tab:"t",color:COLORS[0],w:5,eraser:false};
 function renderMine(){const m=mine();if(!m){$("mine").innerHTML="";return}const u=UI;
@@ -562,7 +684,7 @@ function bindPad(cv){if(!cv)return;let st=null;
  cv.onpointermove=e=>{if(!st)return;const[x,y]=pt(e),n=st.p.length,px=st.p[n-2],py=st.p[n-1];if((x-px)**2+(y-py)**2<20)return;st.p.push(x,y);
   const g=cv.getContext("2d");g.strokeStyle=st.c;g.lineWidth=st.w;g.lineCap="round";g.beginPath();g.moveTo(px,py);g.lineTo(x,y);g.stroke()};
  cv.onpointerup=cv.onpointercancel=()=>{if(!st)return;st=null;pubCard()}}
-function renderOthers(){const o=Object.values(cards).filter(c=>c.sid===S.sid&&S.sid);
+function renderOthers(){if(TV)renderTV();const o=Object.values(cards).filter(c=>c.sid===S.sid&&S.sid);
  $("othersTitle").classList.toggle("hidden",!o.length);
  $("others").innerHTML=o.map(c=>`<div class="person view" style="--pc:${pcol(c.cid)}"><div class="who">${esc(c.name||"Quelqu'un")}</div>${c.text.trim()?`<p class="ptext">${esc(c.text)}</p>`:""}${c.strokes.length?`<canvas data-cv="${esc(c.cid)}" aria-label="Dessin de ${esc(c.name)}"></canvas>`:""}${!c.text.trim()&&!c.strokes.length?`<p class="note">En train d'écrire…</p>`:""}</div>`).join("");
  requestAnimationFrame(()=>$("others").querySelectorAll("canvas[data-cv]").forEach(cv=>{const c=cards[cv.dataset.cv];if(c)paint(cv,c.strokes)}))}
@@ -577,7 +699,7 @@ function renderDeb(){const l=Object.values(S.debats).sort((a,b)=>b.at-a.at);
   return`<div class="v ${d.revealed?k[0]:""}" data-deb="${esc(d.id)}"><div class="by">${esc(nameOf(d.by))} lance :</div><div class="stmt">${esc(d.texte)}</div>
   <div class="vote"><button type="button" data-vote="1" class="${mv===1?"on":""}">D'accord · ${yes}</button><button type="button" data-vote="-1" class="${mv===-1?"on":""}">Pas d'accord · ${no}</button>
   ${d.revealed?"":d.verdict?`<button type="button" data-reveal>Révéler le verdict</button>`:`<span class="status">En attente de Claude</span>`}
-  <button type="button" data-rmdeb aria-label="Retirer" style="margin-left:auto">×</button></div>
+  ${tvHere()?`<button type="button" data-focus>Sur la télé</button>`:""}<button type="button" data-rmdeb aria-label="Retirer" style="margin-left:auto">×</button></div>
   ${d.revealed?`<div style="margin-top:10px"><span class="tag">${esc(k[1])}</span><div>${esc(d.explication)}</div>
   ${d.pour.length||d.contre.length?`<div class="pc"><div><b>Pour</b>${d.pour.map(x=>`• ${esc(x)}`).join("<br>")}</div><div><b>Contre</b>${d.contre.map(x=>`• ${esc(x)}`).join("<br>")}</div></div>`:""}
   ${d.historiens?`<p class="note" style="margin:8px 0 0">Les historiens : ${esc(d.historiens)}</p>`:""}${srcHtml(d.sources)}</div>`:""}</div>`}).join(""):`<p class="empty">Aucune affirmation pour l'instant. Lance la première !</p>`}
@@ -585,7 +707,8 @@ function srcHtml(a){a=arr(a);return a.length?`<div class="srcs">${a.map(s=>s.url
 $("deb").onclick=e=>{const el=e.target.closest("[data-deb]");const b=e.target.closest("button");if(!el||!b)return;const id=el.dataset.deb;
  if(b.dataset.vote)act({t:"deb.vote",did:id,v:+b.dataset.vote});
  else if(b.hasAttribute("data-rmdeb"))act({t:"deb.rm",did:id});
- else if(b.hasAttribute("data-reveal"))act({t:"reveal",did:id})};
+ else if(b.hasAttribute("data-reveal"))act({t:"reveal",did:id});
+ else if(b.hasAttribute("data-focus")){act({t:"focus",did:id});toast("Affiché sur la télé.")}};
 $("revealAll").onclick=()=>act({t:"revealAll"});
 
 /* ================= pont avec Claude (hôte) ================= */
@@ -686,7 +809,7 @@ function rounds(g){const r=S.result||{};
 function renderGames(){const has=Object.keys(GAMES).filter(g=>rounds(g).length);
  $("afterLead").textContent=has.length?"Lancez un jeu : chacun répond sur son écran, on révèle, les points tombent tout seuls.":"Les jeux arrivent avec la réponse de Claude. Chacun joue sur son écran.";
  $("games").classList.toggle("hidden",!has.length);
- $("games").innerHTML=has.map(g=>`<button type="button" class="game" data-g="${g}"><strong>${GAMES[g]}</strong><span>${rounds(g).length} manches</span></button>`).join("");
+ $("games").innerHTML=has.map(g=>`<button type="button" class="game" data-g="${g}"><strong>${GAMES[g]}</strong><span>${rounds(g).length} manche${rounds(g).length>1?"s":""}</span></button>`).join("");
  renderPlay();
  const r=S.result||{};let x="";
  if(r.proces)x+=`<details class="card" style="margin-top:14px"><summary><strong>Le procès</strong> <span class="note">jeu de rôle</span></summary><div style="margin-top:8px">${esc(str(r.proces,4000))}</div></details>`;
@@ -757,7 +880,74 @@ function renderAll(){
  const has=!!S.sid;$("noTopic").classList.toggle("hidden",has);$("session").classList.toggle("hidden",!has);
  if(!has){$("waitTitle").textContent="Choisissez un sujet sur la frise";$("waitTxt").textContent="Invitez vos amis avec le bouton « Inviter », puis n'importe qui lance un sujet : il s'ouvre chez tout le monde."}
  else{$("tTitle").textContent=S.topic;$("tYear").textContent=fmtY(S.year);if(!$("mine").querySelector(".person")||$("mine").dataset.sid!==String(S.sid)){$("mine").dataset.sid=S.sid;renderMine()}renderOthers();renderDeb();renderRes();renderLinks();renderGames()}
- renderScore();renderHere();renderFrise();renderCarnet()}
+ renderScore();renderHere();renderFrise();renderCarnet();renderRemote();if(TV)renderTV()}
+
+/* ================= télécommande (téléphones) ================= */
+const tvHere=()=>Object.values(who).some(w=>w.tv);
+const TVV=[["auto","Auto"],["frise","Frise"],["cartes","Cartes"],["debats","Débats"],["resultats","Résultats"],["classement","Classement"]];
+function renderRemote(){const on=tvHere()&&!TV;$("remote").classList.toggle("hidden",!on);if(!on)return;
+ $("rbtns").innerHTML=TVV.map(([v,l])=>`<button type="button" data-tv="${v}" class="${S.tv===v?"on":""}">${l}</button>`).join("")+(S.sid?`<button type="button" data-flip class="flip${S.flip?" on":""}">${S.flip?"Cacher les cartes":"Retourner les cartes"}</button>`:"")}
+$("rbtns").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.tv)act({t:"tv",v:b.dataset.tv});else if(b.hasAttribute("data-flip"))act({t:"flip",v:!S.flip})};
+
+/* ================= écran télé ================= */
+function qrSvg(u,cell,big){try{const q=qrcode(0,"M");q.addData(u);q.make();return q.createSvgTag({cellSize:cell||6,margin:1,scalable:true})}catch(e){return big?`<p class="qrfb">${esc(u)}</p>`:""}}
+function tvView(){if(S.tv!=="auto")return S.tv;if(S.play&&rounds(S.play.g).length)return"jeu";if(S.focus&&S.debats[S.focus])return"debat";return S.sid?"cartes":"frise"}
+function curCards(){return Object.values(cards).filter(c=>c.sid===S.sid&&S.sid)}
+function tvPlayers(){const ids=Object.keys(S.players);const cs={};curCards().forEach(c=>cs[c.cid]=c);
+ $("tvPlayers").innerHTML=ids.length?ids.map(c=>{const w=!!(cs[c]&&(cs[c].text.trim()||cs[c].strokes.length));return`<span class="tvp${who[c]?"":" off"}" style="--pc:${pcol(c)}"><i>${esc((nameOf(c)[0]||"?").toUpperCase())}</i>${esc(nameOf(c))}${S.sid&&w?" ✓":""}</span>`}).join(""):`<span class="tvp off">En attente des joueurs…</span>`}
+function tvFrise(){const all=topics();let dots="";
+ for(const[t,y]of all){const p=pos(y);if(p==null)continue;dots+=`<span class="tvdot${isDone(t)?" done":""}${S.topic===t?" on":""}" style="left:${p}%;--ec:${ERC[eraOf(y)]}"></span>`}
+ const nd=all.filter(t=>isDone(t[0])).length;
+ return`<div class="tvsplit"><div class="tvleft"><h2 class="tvh">Choisissez un sujet sur vos téléphones</h2>
+  <div class="tvfrise"><div class="tvband">${ERC.map(c=>`<i style="background:${c}"></i>`).join("")}</div>${dots}<div class="tvnames">${ERAS.map(e=>`<span>${esc(e[0])}</span>`).join("")}</div></div>
+  <div class="tvchips">${all.map(([t,y])=>`<span class="tvchip${isDone(t)?" done":""}" style="--ec:${ERC[eraOf(y)]}">${esc(t)}</span>`).join("")}</div>
+  <p class="tvsmall">${nd} / ${all.length} sujets vus</p></div>
+  <div class="tvright"><div class="tvbigqr">${qrSvg(guestUrl(),8,true)}</div><p class="tvsmall">Scannez, tapez votre prénom, c'est parti.<br>Pas de compte, rien à installer.</p></div></div>`}
+function tvCards(){const cs=curCards(),ids=Object.keys(S.players);
+ const list=ids.map(c=>cs.find(x=>x.cid===c)||{cid:c,name:nameOf(c),text:"",strokes:[]}).concat(cs.filter(x=>!ids.includes(x.cid)));
+ if(!list.length)return`<div class="tvcenter"><h2 class="tvh">Prenez vos téléphones et écrivez ce que vous savez !</h2></div>`;
+ return`<h2 class="tvh">${S.flip?"Ce que vous savez… ou croyez savoir":"Le tour de table"}</h2><div class="tvcards n${Math.min(list.length,6)}">${list.map(c=>{const has=c.text.trim()||c.strokes.length;
+  if(!S.flip)return`<div class="tvcard back" style="--pc:${pcol(c.cid)}"><b>${esc(c.name||nameOf(c.cid))}</b><span class="q">?</span><em>${has?"a écrit ✓":"réfléchit…"}</em></div>`;
+  return`<div class="tvcard" style="--pc:${pcol(c.cid)}"><b>${esc(c.name||nameOf(c.cid))}</b>${c.text.trim()?`<p>${esc(c.text)}</p>`:""}${c.strokes.length?`<canvas data-tvcv="${esc(c.cid)}"></canvas>`:""}${has?"":`<p class="tvsmall">Rien écrit</p>`}</div>`}).join("")}</div>
+  ${S.flip?"":`<p class="tvhint">Cartes face cachée. Retournez-les depuis un téléphone : « Retourner les cartes ».</p>`}`}
+function votesBar(d,big){const v=Object.values(d.votes),y=v.filter(x=>x===1).length,n=v.filter(x=>x===-1).length,t=y+n;
+ if(!t)return`<div class="tvvote empty${big?" big":""}"><span>Pas encore de vote</span></div>`;
+ return`<div class="tvvote${big?" big":""}">${y?`<div class="vy" style="flex:${y}"><span>D'accord · ${y}</span></div>`:""}${n?`<div class="vn" style="flex:${n}"><span>Pas d'accord · ${n}</span></div>`:""}</div>`}
+function tvDebat(){const d=S.debats[S.focus];if(!d)return tvDebats();const k=VL[d.verdict]||VL["débat"];
+ return`<div class="tvdeb"><p class="tvsmall">${esc(nameOf(d.by))} affirme :</p><h2 class="tvstmt">« ${esc(d.texte)} »</h2>${votesBar(d,true)}
+  ${d.revealed?`<div class="tvverdict"><span class="stamp ${k[0]}">${esc(k[1])}</span><div><p class="tvbody">${esc(d.explication)}</p>
+   ${d.pour.length||d.contre.length?`<div class="tvpc"><div><b>Pour</b>${d.pour.map(x=>`<p>${esc(x)}</p>`).join("")}</div><div><b>Contre</b>${d.contre.map(x=>`<p>${esc(x)}</p>`).join("")}</div></div>`:""}
+   ${d.historiens?`<p class="tvsmall">Les historiens : ${esc(d.historiens)}</p>`:""}</div></div>`
+  :`<p class="tvhint">${d.verdict?"Le verdict est prêt… Révélez-le depuis un téléphone !":"Votez sur vos téléphones. Claude enquête…"}</p>`}</div>`}
+function tvDebats(){const l=Object.values(S.debats).sort((a,b)=>b.at-a.at).slice(0,6);
+ if(!l.length)return`<div class="tvcenter"><h2 class="tvh">Vrai, faux ou à débattre ?</h2><p class="tvhint">Lancez une affirmation depuis votre téléphone.</p></div>`;
+ return`<h2 class="tvh">Vrai, faux ou à débattre ?</h2><div class="tvdebs">${l.map(d=>{const k=VL[d.verdict]||VL["débat"];return`<div class="tvd"><div class="tvdtxt"><span class="tvsmall">${esc(nameOf(d.by))}</span><p>« ${esc(d.texte)} »</p>${votesBar(d)}</div>${d.revealed?`<span class="stamp sm ${k[0]}">${esc(k[1])}</span>`:`<span class="pending">${d.verdict?"Verdict prêt":"En enquête"}</span>`}</div>`}).join("")}</div>`}
+function tvRes(){const r=S.result;if(!r)return`<div class="tvcenter"><h2 class="tvh">Claude n'a pas encore rendu son enquête</h2><p class="tvhint">Sur un téléphone : « Copier pour Claude », puis recollez la réponse.</p></div>`;
+ const ch=arr(r.chronologie).slice(0,8);
+ return`<div class="tvres"><div><h2 class="tvh">L'essentiel</h2><p class="tvbody">${esc(str(r.resume,1200))}</p></div>${ch.length?`<div><h2 class="tvh">Chronologie</h2><ol class="tvchrono">${ch.map(c=>`<li><b>${esc(str(c&&c.date,40))}</b><span>${esc(str(c&&c.fait,200))}</span></li>`).join("")}</ol></div>`:""}</div>`}
+function tvRank(){const l=Object.keys(S.players).map(c=>[c,+S.scores[c]||0]).sort((a,b)=>b[1]-a[1]);const mx=Math.max(1,...l.map(x=>x[1]));
+ if(!l.length)return`<div class="tvcenter"><h2 class="tvh">Classement</h2><p class="tvhint">Personne n'a encore joué.</p></div>`;
+ return`<h2 class="tvh">Classement</h2><div class="tvrank">${l.map(([c,n],i)=>`<div class="tvr" style="--pc:${pcol(c)}"><span class="pos">${i+1}</span><span class="nm">${esc(nameOf(c))}</span><span class="bar"><i style="width:${n/mx*100}%"></i></span><b>${n}</b></div>`).join("")}</div>`}
+function tvGame(){const P=S.play,R=rounds(P.g);if(P.end||P.i>=R.length)return tvRank();
+ const m=R[P.i],A=obj(S.answers[P.g+":"+P.i]),nA=Object.keys(A).length,nP=Object.keys(S.players).length,L4="ABCDE";
+ const opts=m.opts.map((o,j)=>{const ok=P.reveal&&j===m.bonne,dim=P.reveal&&j!==m.bonne;const ws=P.reveal?Object.keys(A).filter(c=>A[c]===j).map(nameOf):[];
+  if(P.g==="qeq")return`<div class="tvopt face${ok?" ok":""}${dim?" dim":""}">${face(o.face,j)}<ul>${o.indices.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${P.reveal?`<b>${esc(o.nom)}</b>`:""}${ws.length?`<small>${ws.map(esc).join(", ")}</small>`:""}</div>`;
+  return`<div class="tvopt c${j}${ok?" ok":""}${dim?" dim":""}"><span class="lt">${L4[j]||""}</span><span class="tx">${esc(o.label)}</span>${ws.length?`<small>${ws.map(esc).join(", ")}</small>`:""}</div>`}).join("");
+ return`<div class="tvgame"><p class="tvsmall">${esc(GAMES[P.g])} · manche ${P.i+1} / ${R.length}</p><h2 class="tvq">${esc(m.q)}</h2><div class="tvopts${P.g==="qeq"?" faces":""}">${opts}</div>
+  ${P.reveal?`<p class="tvexpl">${esc(m.expl)}</p>`:`<p class="tvhint">${nA} / ${nP} ont répondu sur leur téléphone</p>`}</div>`}
+let tvT=0;function renderTV(){if(!TV)return;cancelAnimationFrame(tvT);tvT=requestAnimationFrame(drawTV)}
+function drawTV(){if(!TV)return;
+ $("tvTopic").textContent=S.topic?(S.topic+(S.year!=null?" · "+fmtY(S.year):"")):"";$("tvCode").textContent=ROOM.toUpperCase();
+ const qs=$("tvQrSmall");if(qs.dataset.u!==guestUrl()){qs.dataset.u=guestUrl();qs.innerHTML=qrSvg(guestUrl(),4);qs.classList.toggle("hidden",!qs.innerHTML)}
+ $("tvNet").textContent=online?"":"Connexion…";tvPlayers();
+ const v=tvView();$("tv").dataset.v=v;
+ const html=v==="frise"?tvFrise():v==="cartes"?tvCards():v==="debat"?tvDebat():v==="debats"?tvDebats():v==="resultats"?tvRes():v==="classement"?tvRank():v==="jeu"?tvGame():tvFrise();
+ const st=$("tvStage");if(st.dataset.h!==html){st.dataset.h=html;st.innerHTML=html;st.querySelectorAll("canvas[data-tvcv]").forEach(cv=>{const c=cards[cv.dataset.tvcv];if(c)paint(cv,c.strokes)})}}
+window.addEventListener("resize",()=>{if(TV){$("tvStage").dataset.h="";renderTV()}});
+let wake=null;function keepAwake(){try{if(navigator.wakeLock&&!wake)navigator.wakeLock.request("screen").then(w=>{wake=w;w.addEventListener("release",()=>wake=null)}).catch(()=>{})}catch(e){}}
+function startTV(){TV=true;L.tv=ROOM||"pending";saveL();$("landing").classList.add("hidden");$("app").classList.add("hidden");$("tv").classList.remove("hidden");keepAwake();renderTV()}
+document.addEventListener("visibilitychange",()=>{if(TV&&document.visibilityState==="visible")keepAwake()});
+$("tvExit").onclick=()=>{TV=false;L.tv=null;saveL();announce();$("tv").classList.add("hidden");showLanding()};
 
 /* ================= invitation ================= */
 function guestUrl(){return location.origin+location.pathname+"?r="+ROOM+"&b="+BI}
@@ -783,11 +973,15 @@ $("enterForm").onsubmit=e=>{e.preventDefault();const n=$("enterName").value.trim
  if(client&&online){if(changed){announce();if(isHost){S.players[L.me.cid]=n;pubState()}else act({t:"join",name:n});if(mine()){mine().name=n;pubCard(true)}}enterApp();return}
  if(ROOM&&L.host&&L.host.room===ROOM)startHost(false);else if(ROOM)startGuest();else startHost(true);enterApp()};
 $("resumeBtn").onclick=()=>{const n=$("enterName").value.trim();if(n){L.me.name=n.slice(0,40);saveL()}if(!L.me.name){$("liveNote").textContent="Dis-nous d'abord ton prénom.";return}ROOM=L.host.room;BI=L.host.b||0;startHost(false);enterApp()};
-function startHost(isNew){isHost=true;
+function startHost(isNew,noQr){isHost=true;
  if(isNew){ROOM=rid(10);BI=0;S=fresh();S.done=Object.assign({},L.done);L.mine={}}else{S=cleanState(obj(L.host&&L.host.S));BI=L.host&&L.host.b||0}
- S.players[L.me.cid]=myName();setUrl();saveHost();connect();renderAll();if(isNew)setTimeout(()=>$("inviteBtn").click(),400)}
+ if(!TV)S.players[L.me.cid]=myName();else delete S.players[L.me.cid];setUrl();saveHost();connect();renderAll();if(isNew&&!noQr)setTimeout(()=>$("inviteBtn").click(),400)}
 function startGuest(){isHost=false;S=fresh();connect();renderAll()}
+$("tvBtn").onclick=()=>{if(ROOM&&!(L.host&&L.host.room===ROOM)){TV=true;startTV();startGuest();return}
+ TV=true;if(ROOM&&L.host&&L.host.room===ROOM)startHost(false,true);else startHost(true,true);startTV()};
 setupLanding();
+if(ROOM&&L.tv===ROOM){TV=true;startTV();if(L.host&&L.host.room===ROOM)startHost(false,true);else startGuest()}
+else if(ROOM&&!(L.host&&L.host.room===ROOM))$("tvBtn").textContent="Afficher cette soirée sur la télé";
 }
 </script>
 </body>
