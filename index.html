@@ -188,6 +188,7 @@ ul.plain{margin:0;padding-left:20px}ul.plain li{margin-bottom:5px}
 .pc{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 16px;margin-top:8px;font-size:15px}
 .pc b{display:block;font-size:13px;color:var(--soft)}
 .crible{margin-top:8px;min-height:38px;padding:4px 14px;border-radius:99px;border:0;background:var(--bg);color:var(--grapeInk);font-size:14px;font-weight:800;box-shadow:0 2px 0 var(--line)}
+.hiddencard{background:var(--pc)!important;color:#fff}.hiddencard .who{color:#fff}.hiddencard .ptext{font-weight:800;margin:0}
 .sub{margin:22px 0 10px;font-size:15px;font-weight:800;color:var(--soft)}
 details.help{margin-top:30px;background:var(--card);border-radius:22px;padding:12px 20px}details.help summary{cursor:pointer;font-family:"Fredoka";font-weight:600;font-size:21px;min-height:44px;display:flex;align-items:center}
 details.help li{margin-bottom:8px}
@@ -218,7 +219,19 @@ details.card summary{cursor:pointer;min-height:40px;display:flex;align-items:cen
 
 /* ---------- télécommande ---------- */
 .remote{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--grape);color:#fff;border-radius:0 0 20px 20px;padding:8px 12px;margin:-10px 0 18px;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.remote{flex-direction:column;align-items:stretch}
 .remote .rl{font-weight:800;font-size:14px}
+.rrow{display:flex;align-items:center;gap:8px}
+.flow{display:grid;gap:8px}.flow:empty{display:none}
+.steps{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;font-size:12px;font-weight:800}.steps::-webkit-scrollbar{display:none}
+.steps span{flex:none;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.12);opacity:.75}.steps span.on{background:var(--sun);color:#2a2140;opacity:1}.steps span.done{opacity:.9}.steps span.done::after{content:" ✓"}
+.nextbtn{border:0;border-radius:99px;min-height:46px;padding:10px 18px;background:var(--sun);color:#2a2140;font-weight:800;font-size:16px;box-shadow:0 4px 0 #d9a21c}
+.nextbtn:disabled{opacity:.6}
+.waitc{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px}
+.tvstampline{display:flex;justify-content:center;margin:-.4vw 0 .4vw}.tvstampline .stamp{font-size:2.8vw}
+@media(prefers-reduced-motion:no-preference){.tvstampline .stamp{animation:stamp .5s cubic-bezier(.2,1.6,.4,1) both}}
+.tvloupe{width:8vw;height:8vw;margin:1vw auto;position:relative}.tvloupe i{position:absolute;inset:0;border:1vw solid #fff;border-radius:50%;border-right-color:var(--sun)}
+@media(prefers-reduced-motion:no-preference){.tvloupe i{animation:spin 1.2s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}}
 .rbtns{display:flex;gap:6px;overflow-x:auto;flex:1;scrollbar-width:none}.rbtns::-webkit-scrollbar{display:none}
 .rbtns button{flex:none;border:0;border-radius:99px;padding:6px 13px;min-height:36px;background:rgba(255,255,255,.16);color:#fff;font-weight:700;font-size:14px}
 .rbtns button.on{background:#fff;color:#2a2140}
@@ -409,7 +422,7 @@ details.card summary{cursor:pointer;min-height:40px;display:flex;align-items:cen
 
 <main class="band">
  <div class="wrap">
-  <div class="remote hidden" id="remote"><span class="rl">Sur la télé :</span><div class="rbtns" id="rbtns"></div></div>
+  <div class="remote hidden" id="remote"><div class="flow" id="flow"></div><div class="rrow" id="rrow"><span class="rl">Sur la télé :</span><div class="rbtns" id="rbtns"></div></div></div>
   <div id="noTopic" class="wait"><h2 id="waitTitle">En attente du sujet…</h2><p class="lead" id="waitTxt">L'hôte va choisir un sujet sur la frise. Il s'affichera ici tout seul.</p></div>
 
   <div id="session" class="hidden">
@@ -448,7 +461,7 @@ details.card summary{cursor:pointer;min-height:40px;display:flex;align-items:cen
        <div><b>2</b><div><strong>La coller dans Claude</strong><p class="note">Ouvre une nouvelle conversation, colle, envoie. Attends la fin de la réponse.</p><a class="btn ghost linkbtn" href="https://claude.ai/new" target="_blank" rel="noopener">Ouvrir Claude</a></div></div>
        <div><b>3</b><div><strong>Recoller la réponse ici</strong><p class="note">Copie le bloc de code de Claude (bouton Copier en haut du bloc) et colle-le ici.</p>
         <textarea id="pasteIn" placeholder="Colle ici la réponse de Claude"></textarea>
-        <div class="actions"><button type="button" class="btn sun" id="pasteGo">Valider la réponse</button><span class="status" id="pasteStatus"></span></div></div></div>
+        <div class="actions"><button type="button" class="btn ghost" id="pasteClip">Coller depuis le presse-papiers</button><button type="button" class="btn sun" id="pasteGo">Valider la réponse</button><span class="status" id="pasteStatus"></span></div></div></div>
       </div>
       <details class="hidden" id="promptBox"><summary class="note">La copie automatique n'a pas marché : sélectionne ce texte et copie-le</summary><textarea id="promptTxt" readonly style="min-height:200px"></textarea></details>
      </div>
@@ -560,7 +573,7 @@ const saveL=()=>{try{localStorage.setItem(LS,JSON.stringify(L))}catch(e){}};
 const qs=new URLSearchParams(location.search);
 let ROOM=(qs.get("r")||"").replace(/[^a-z0-9]/g,"").slice(0,16),BI=Math.max(0,Math.min(BROKERS.length-1,+qs.get("b")||0));
 let TV=false,isHost=false,client=null,base="",online=false,S=fresh(),cards={},who={},editing=false,filt="all",showList=null,lastSid=0;
-function fresh(){return{v:1,hostName:"",sid:0,topic:"",year:null,date:"",debats:{},result:null,players:{},scores:{},play:null,answers:{},topics:null,done:{},tv:"auto",focus:null,flip:false}}
+function fresh(){return{v:1,hostName:"",sid:0,topic:"",year:null,date:"",debats:{},result:null,players:{},scores:{},play:null,answers:{},topics:null,done:{},tv:"auto",focus:null,flip:false,stage:null}}
 const topics=()=>{if(!Array.isArray(S.topics))S.topics=(Array.isArray(L.topics)?L.topics:TOPICS).map(t=>t.slice());return S.topics};
 const isDone=t=>!!S.done[t];
 let carnetList=[];
@@ -603,7 +616,7 @@ let stT=0;
 function pubState(now){saveHost();clearTimeout(stT);const go=()=>{S.hostName=myName();pub("state",S,true)};if(now)go();else stT=setTimeout(go,120);renderAll()}
 function saveHost(){if(!isHost)return;L.host={room:ROOM,b:BI,S};L.topics=topics();L.done=S.done;saveL()}
 const VK=["vrai","faux","nuancé","légende","débat","réponse"];
-function normV(v){v=String(v||"").toLowerCase().trim();if(v==="nuance")v="nuancé";if(v==="legende")v="légende";if(v==="debat")v="débat";if(v==="reponse")v="réponse";return VK.includes(v)?v:"débat"}
+function normV(v){v=String(v||"").toLowerCase().trim();if(v==="nuance")v="nuancé";if(v==="legende")v="légende";if(v==="debat")v="débat";if(v==="reponse")v="réponse";if(v==="exact"||v==="vraie")v="vrai";if(v==="fausse")v="faux";return VK.includes(v)?v:"débat"}
 function apply(a){
  if(!a||typeof a!=="object"||!a.t)return;if(a.id){if(actSeen.has(a.id))return;actSeen.add(a.id)}
  const cid=str(a.cid,20);if(!cid)return;
@@ -623,6 +636,7 @@ function apply(a){
   case"focus":{const d=S.debats[str(a.did,10)];if(!d)return;S.focus=d.id;S.tv="auto";break}
   case"flip":S.flip=a.v===true;break;
   case"play.start":{const g=str(a.g,8);if(!GAMES[g]||!rounds(g).length)return;for(const k in S.answers)if(k.startsWith(g+":"))delete S.answers[k];S.play={g,i:0,reveal:false,end:false};S.tv="auto";break}
+  case"advance":{if(a.k!==flowKey())return;advance();break}
   case"play.reveal":{const P=S.play;if(!P||P.reveal||a.i!==P.i||a.g!==P.g)return;const m=rounds(P.g)[P.i];if(!m)return;const A=obj(S.answers[P.g+":"+P.i]);for(const c in A)if(A[c]===m.bonne)S.scores[c]=(+S.scores[c]||0)+1;P.reveal=true;break}
   case"play.next":{const P=S.play;if(!P||!P.reveal||a.i!==P.i||a.g!==P.g)return;P.i++;P.reveal=false;if(P.i>=rounds(P.g).length)P.end=true;break}
   case"play.stop":S.play=null;break;
@@ -636,7 +650,7 @@ function launch(topic,year){act({t:"launch",topic,year});document.getElementById
 function doLaunch(topic,year){
  archive();
  if(!topics().some(t=>t[0]===topic)){topics().push([topic,year]);topics().sort((a,b)=>(a[1]==null?99999:a[1])-(b[1]==null?99999:b[1]))}
- Object.assign(S,{sid:Date.now(),topic,year,date:new Date().toISOString().slice(0,10),debats:{},result:null,play:null,answers:{},tv:"auto",focus:null,flip:false});
+ Object.assign(S,{sid:Date.now(),topic,year,date:new Date().toISOString().slice(0,10),debats:{},result:null,play:null,answers:{},tv:"auto",focus:null,flip:false,stage:"cartes"});
  newMine();pubState(true);
 }
 function archive(){if(!S.sid)return;const snap=JSON.parse(JSON.stringify({sid:S.sid,topic:S.topic,year:S.year,date:S.date,debats:S.debats,result:S.result,cards:Object.values(cards).concat(mine()?[mine()]:[]).filter(c=>c.sid===S.sid&&(c.text||c.strokes.length)).map(c=>({name:c.name,text:c.text}))}));
@@ -656,7 +670,7 @@ function cleanState(d){const s=fresh();s.hostName=str(d.hostName,40);s.sid=+d.si
  for(const k in obj(d.answers)){s.answers[str(k,20)]={};for(const c in obj(d.answers[k]))s.answers[k][str(c,20)]=+d.answers[k][c]}
  if(Array.isArray(d.topics))s.topics=d.topics.filter(t=>Array.isArray(t)&&typeof t[0]==="string").slice(0,200).map(t=>[t[0].slice(0,200),typeof t[1]==="number"?t[1]:null]);
  for(const k in obj(d.done))s.done[str(k,200)]=str(d.done[k],10);
- s.tv=["auto","frise","cartes","debats","resultats","classement"].includes(d.tv)?d.tv:"auto";s.focus=d.focus?str(d.focus,10):null;s.flip=d.flip===true;
+ s.tv=["auto","frise","cartes","debats","resultats","classement"].includes(d.tv)?d.tv:"auto";s.focus=d.focus?str(d.focus,10):null;s.flip=d.flip===true;s.stage=["cartes","verif","complement","quiz","fin"].includes(d.stage)?d.stage:null;
  return s}
 function cleanCard(d,cid){return{cid,sid:+d.sid||0,name:str(d.name,40),text:str(d.text),strokes:arr(d.strokes).filter(s=>s&&Array.isArray(s.p)).map(s=>({c:COLORS.includes(s.c)||s.c===ERASER?s.c:COLORS[0],w:+s.w>0&&+s.w<60?+s.w:4,p:s.p.filter(n=>typeof n==="number")}))}}
 
@@ -691,6 +705,8 @@ function bindPad(cv){if(!cv)return;let st=null;
  cv.onpointerup=cv.onpointercancel=()=>{if(!st)return;st=null;pubCard()}}
 function renderOthers(){if(TV)renderTV();const o=Object.values(cards).filter(c=>c.sid===S.sid&&S.sid);
  $("othersTitle").classList.toggle("hidden",!o.length);
+ $("othersTitle").textContent=S.flip?"Les cartes des autres":"Les cartes des autres (cachées jusqu'au retournement)";
+ if(!S.flip){$("others").innerHTML=o.map(c=>{const has=c.text.trim()||c.strokes.length;return`<div class="person view hiddencard" style="--pc:${pcol(c.cid)}"><div class="who">${esc(c.name||"Quelqu'un")}</div><p class="ptext">${has?"A écrit sa carte ✓":"Réfléchit…"}</p></div>`}).join("");return}
  $("others").innerHTML=o.map(c=>`<div class="person view" style="--pc:${pcol(c.cid)}"><div class="who">${esc(c.name||"Quelqu'un")}</div>${c.text.trim()?`<p class="ptext">${esc(c.text)}</p>`:""}${c.strokes.length?`<canvas data-cv="${esc(c.cid)}" aria-label="Dessin de ${esc(c.name)}"></canvas>`:""}${!c.text.trim()&&!c.strokes.length?`<p class="note">En train d'écrire…</p>`:""}</div>`).join("");
  requestAnimationFrame(()=>$("others").querySelectorAll("canvas[data-cv]").forEach(cv=>{const c=cards[cv.dataset.cv];if(c)paint(cv,c.strokes)}))}
 let rzT=0;window.addEventListener("resize",()=>{clearTimeout(rzT);rzT=setTimeout(()=>{const m=mine();if(m&&UI.tab==="d")paint($("myCv"),m.strokes);renderOthers()},200)});
@@ -734,35 +750,61 @@ ${ds}
 
 Réponds avec UN SEUL bloc de code \`\`\`json contenant exactement un objet de cette forme, sans commentaire à l'intérieur :
 {
- "resume": "l'essentiel en 120 à 180 mots",
- "contexte": "60 à 100 mots",
  "verification": [{"qui": "prénom", "affirmation": "ce qu'il a dit, court", "verdict": "vrai|faux|nuancé|légende|débat", "explication": "1 à 2 phrases"}],
  "debats": [{"id": "identifiant entre crochets", "verdict": "vrai|faux|nuancé|légende|débat|réponse", "explication": "2 à 3 phrases", "pour": ["argument"], "contre": ["argument"], "historiens": "1 à 2 phrases sur le consensus actuel", "sources": [{"titre": "…", "url": "https://…"}]}],
+ "resume": "l'essentiel en 120 à 180 mots",
+ "contexte": "60 à 100 mots",
  "chronologie": [{"date": "…", "fait": "…"}],
+ "quiz": [{"q": "…", "choix": ["…", "…", "…", "…"], "bonne": 0, "expl": "…"}],
+ "vrai_ou_legende": [{"affirmation": "…", "reponse": "Vrai|Faux|Légende", "explication": "…"}],
  "personnages": [{"nom": "…", "role": "…"}],
  "liens": [{"de": "…", "vers": "…", "relation": "fils de, rival de…"}],
  "anecdotes": ["…"],
  "a_debattre": ["question ouverte"],
  "pour_aller_plus_loin": [{"type": "livre|film|documentaire|lieu", "titre": "…", "note": "…"}],
  "sources": [{"titre": "…", "url": "https://…"}],
- "quiz": [{"q": "…", "choix": ["…", "…", "…", "…"], "bonne": 0, "expl": "…"}],
- "vrai_ou_legende": [{"affirmation": "…", "reponse": "Vrai|Faux|Légende", "explication": "…"}],
- "qui_est_qui": [{"nom": "Personnage à trouver", "bonne": 0, "anecdote": "1 phrase", "portraits": [{"nom": "…", "chapeau": "couronne|bicorne|casque|turban|fourrure|haut-de-forme|kepi|bonnet-phrygien|laurier|voile|mitre|aucun", "couleur": "rose|orange|jaune|menthe|ciel|violet|turquoise", "objet": "epee|plume|livre|drapeau|parchemin|aucun", "indices": ["siècle", "pays", "détail marquant"]}]}],
  "proces": "un jeu de rôle de 20 minutes pour rejuger un personnage ou une décision du sujet : l'accusé, 3 chefs d'accusation, les rôles (procureur, avocat, 2 témoins), le déroulé, et ce qu'en disent les historiens, 300 mots max",
- "ambiance": "musique d'époque à mettre, un plat et une boisson faciles (avec version sans alcool), un dress code, 3 petits défis, une phrase célèbre (en signalant si elle est apocryphe), 250 mots max"
+ "ambiance": "musique d'époque à mettre, un plat et une boisson faciles (avec version sans alcool), un dress code, 3 petits défis, une phrase célèbre (en signalant si elle est apocryphe), 250 mots max",
+ "qui_est_qui": [{"nom": "Personnage à trouver", "bonne": 0, "anecdote": "1 phrase", "portraits": [{"nom": "…", "chapeau": "couronne|bicorne|casque|turban|fourrure|haut-de-forme|kepi|bonnet-phrygien|laurier|voile|mitre|aucun", "couleur": "rose|orange|jaune|menthe|ciel|violet|turquoise", "objet": "epee|plume|livre|drapeau|parchemin|aucun", "indices": ["siècle", "pays", "détail marquant"]}]}]
 }
 
-Règles : une entrée "debats" pour CHAQUE identifiant ci-dessus ("débat" pour un avis ou un jugement, avec 2 arguments pour et 2 contre ; "réponse" pour une question) ; une entrée "verification" par affirmation notable des cartes ; 5 à 8 dates ; 5 questions de quiz ; 8 "vrai_ou_legende" ; 6 manches "qui_est_qui" avec 4 portraits de personnages qu'on peut confondre, des indices qui ne contiennent jamais le nom, et la bonne réponse à une position variée ("bonne" = index du bon portrait) ; des URL réelles uniquement. Après le bloc JSON, ajoute si tu veux un court résumé lisible avec tes sources.`}
+Règles : une entrée "debats" pour CHAQUE identifiant ci-dessus ("débat" pour un avis ou un jugement, avec 2 arguments pour et 2 contre ; "réponse" pour une question) ; une entrée "verification" pour CHAQUE affirmation des cartes, 10 au maximum, avec "qui" = le prénom de l'auteur (c'est la base du jeu « Vrai ou faux » de la soirée) ; 5 à 8 dates ; 5 questions de quiz ; 8 "vrai_ou_legende" ; 4 manches "qui_est_qui" avec 4 portraits de personnages qu'on peut confondre, des indices qui ne contiennent jamais le nom, et la bonne réponse à une position variée ("bonne" = index du bon portrait) ; des URL réelles uniquement. Après le bloc JSON, ajoute si tu veux un court résumé lisible avec tes sources.`}
 $("copyPrompt").onclick=async()=>{const p=buildPrompt();const ok=await copyTxt(p);$("promptTxt").value=p;$("promptBox").classList.toggle("hidden",ok);if(!ok)$("promptBox").open=true;toast(ok?"Demande copiée : colle-la dans Claude.":"Copie bloquée : utilise le texte affiché.")};
-function extractJSON(t){const m=t.match(/```(?:json)?\s*([\s\S]*?)```/i);let s=m?m[1]:t;const a=s.indexOf("{"),b=s.lastIndexOf("}");if(a<0||b<a)throw new Error("Pas de JSON trouvé");return JSON.parse(s.slice(a,b+1))}
-$("pasteGo").onclick=()=>{let d;try{d=extractJSON($("pasteIn").value)}catch(e){$("pasteStatus").textContent="Je n'arrive pas à lire cette réponse : copie bien tout le bloc de code de Claude.";return}
+let lastRepaired=false;
+function repairJSON(s){const st=[];let inS=false,bs=false,cut=-1,cst=null;
+ for(let i=0;i<s.length;i++){const c=s[i];
+  if(inS){if(bs)bs=false;else if(c==="\\")bs=true;else if(c==='"')inS=false;continue}
+  if(c==='"')inS=true;else if(c==="{"||c==="[")st.push(c==="{"?"}":"]");
+  else if(c==="}"||c==="]"){st.pop();if(!st.length)return s.slice(0,i+1);cut=i+1;cst=st.slice()}
+  else if(c===","){cut=i;cst=st.slice()}}
+ if(cut<0)throw new Error("illisible");return s.slice(0,cut)+cst.reverse().join("")}
+function extractJSON(t){lastRepaired=false;t=String(t||"").replace(/[\u201C\u201D]/g,'"');const m=t.match(/```(?:json)?\s*([\s\S]*?)```/i);let s=m?m[1]:t;const a=s.indexOf("{");if(a<0)throw new Error("Pas de JSON trouvé");s=s.slice(a);
+ const b=s.lastIndexOf("}");if(b>0){try{return JSON.parse(s.slice(0,b+1))}catch(e){}}
+ lastRepaired=true;return JSON.parse(repairJSON(s))}
+$("pasteGo").onclick=()=>{let d;try{d=extractJSON($("pasteIn").value)}catch(e){$("pasteStatus").textContent="Je n'arrive pas à lire cette réponse : dans Claude, utilise le bouton « Copier » en haut du bloc de code, puis « Coller depuis le presse-papiers ».";return}
  if(!S.sid){$("pasteStatus").textContent="Lance d'abord un sujet.";return}
- const n=arr(d.debats).filter(x=>x&&S.debats[str(x.id,10).replace(/[\[\]\s]/g,"")]).length;act({t:"pack",d});$("pasteIn").value="";$("pasteStatus").textContent=`C'est bon : ${n} verdict${n>1?"s":""} prêt${n>1?"s":""} à révéler, résultats et jeux envoyés à tout le monde.`};
+ const n=arr(d.debats).filter(x=>x&&S.debats[str(x.id,10).replace(/[\[\]\s]/g,"")]).length;act({t:"pack",d});$("pasteIn").value="";$("pasteStatus").textContent=`C'est bon : ${n} verdict${n>1?"s":""} prêt${n>1?"s":""} à révéler, résultats et jeux envoyés à tout le monde.`+(lastRepaired?" La réponse était coupée à la fin : j'ai gardé tout ce qui était lisible.":"")};
+$("pasteClip").onclick=async()=>{try{const t=await navigator.clipboard.readText();if(!t){$("pasteStatus").textContent="Le presse-papiers est vide.";return}$("pasteIn").value=t;$("pasteGo").click()}catch(e){$("pasteStatus").textContent="Collage automatique refusé : appuie longuement dans la case, puis « Coller »."}};
+function flowKey(){const P=S.play;return[S.sid,S.stage,S.flip,S.result?1:0,P?[P.g,P.i,P.reveal,P.end].join(":"):""].join("|")}
+function startPlay(g){for(const k in S.answers)if(k.startsWith(g+":"))delete S.answers[k];S.play={g,i:0,reveal:false,end:false};S.tv="auto";S.focus=null}
+function startStage(){if(S.stage==="verif"){if(!S.result)return;if(rounds("verif").length)startPlay("verif");else{S.stage="complement";S.tv="auto"}}
+ else if(S.stage==="quiz"){if(rounds("quiz").length)startPlay("quiz");else{S.stage="fin";S.tv="auto"}}}
+function afterGame(g){S.play=null;S.tv="auto";if(g==="verif")S.stage="complement";else if(g==="quiz")S.stage="fin"}
+function advance(){if(!S.stage&&S.sid)S.stage="cartes";const P=S.play;
+ if(P){const R=rounds(P.g);if(!P.end&&P.i<R.length){if(!P.reveal){const m=R[P.i],A=obj(S.answers[P.g+":"+P.i]);for(const c in A)if(A[c]===m.bonne)S.scores[c]=(+S.scores[c]||0)+1;P.reveal=true}else{P.i++;P.reveal=false;if(P.i>=R.length)P.end=true}}else afterGame(P.g);return}
+ S.tv="auto";S.focus=null;
+ if(S.stage==="cartes"){if(!S.flip)S.flip=true;else{S.stage="verif";startStage()}}
+ else if(S.stage==="verif")startStage();
+ else if(S.stage==="complement"){S.stage="quiz";startStage()}
+ else if(S.stage==="quiz")startStage();}
+function nextLabel(){const P=S.play;
+ if(P){const R=rounds(P.g);if(!P.end&&P.i<R.length){if(!P.reveal)return"Révéler la réponse";if(P.i+1<R.length)return P.g==="verif"?"Affirmation suivante":"Question suivante";return"Voir les scores"}return P.g==="verif"?"Passer au complément":P.g==="quiz"?"Voir le classement final":"Terminer le jeu"}
+ switch(S.stage){case"cartes":return S.flip?"Vérifier nos affirmations":"Retourner les cartes";case"verif":return S.result?"Commencer la vérification":"";case"complement":return"Lancer le quiz";case"quiz":return"Lancer le quiz";default:return""}}
 function applyPack(d){const r=S.result&&typeof S.result==="object"?S.result:{};const keys=["resume","contexte","verification","chronologie","personnages","liens","anecdotes","a_debattre","pour_aller_plus_loin","sources","quiz","vrai_ou_legende","qui_est_qui","proces","ambiance"];
  for(const k of keys)if(d[k]!=null&&(!(Array.isArray(d[k]))||d[k].length))r[k]=d[k];
  S.result=JSON.parse(JSON.stringify(r));
  for(const x of arr(d.debats)){const id=str(x&&x.id,10).replace(/[\[\]\s]/g,"");const t=S.debats[id];if(!t)continue;Object.assign(t,{verdict:normV(x.verdict),explication:str(x.explication,1500),pour:arr(x.pour).slice(0,4).map(y=>str(y,300)),contre:arr(x.contre).slice(0,4).map(y=>str(y,300)),historiens:str(x.historiens,700),sources:cleanSrc(x.sources)})}
- if(S.topic)S.done[S.topic]=S.date;pubState(true)}
+ if(S.topic)S.done[S.topic]=S.date;if(S.stage==="verif"&&!S.play)startStage();pubState(true)}
 
 /* ================= résultats ================= */
 const VERD={exact:["exact","Exact"],vrai:["exact","Vrai"],"nuancé":["nuance","Nuancé"],nuance:["nuance","Nuancé"],faux:["faux","Faux"],"légende":["legende","Légende"],legende:["legende","Légende"],"débat":["debat","À débattre"]};
@@ -805,8 +847,9 @@ function item(o){switch(o){
  default:return""}}
 function face(p,i){const c=FC[p.couleur]||Object.values(FC)[i%7];return`<svg viewBox="0 0 128 128" aria-hidden="true"><ellipse cx="64" cy="122" rx="40" ry="5" fill="#000" opacity=".12"/>${p.chapeau==="voile"?hat("voile"):""}<path d="M26 120c0-46 17-70 38-70s38 24 38 70z" fill="${c}"/><circle cx="52" cy="84" r="4.5" fill="#2a2140"/><circle cx="76" cy="84" r="4.5" fill="#2a2140"/><circle cx="53.5" cy="82.5" r="1.5" fill="#fff"/><circle cx="77.5" cy="82.5" r="1.5" fill="#fff"/><ellipse cx="44" cy="95" rx="6" ry="3.5" fill="#fff" opacity=".45"/><ellipse cx="84" cy="95" rx="6" ry="3.5" fill="#fff" opacity=".45"/><path d="M58 97q6 6 12 0" stroke="#2a2140" stroke-width="3" fill="none" stroke-linecap="round"/>${p.chapeau!=="voile"?`<g transform="translate(0 9)">${hat(p.chapeau)}</g>`:""}${item(p.objet)}</svg>`}
 
-const GAMES={quiz:"Quiz",vl:"Vrai ou légende ?",qeq:"Qui est qui ?"};
+const GAMES={verif:"Vos affirmations",quiz:"Quiz",vl:"Vrai ou légende ?",qeq:"Qui est qui ?"};
 function rounds(g){const r=S.result||{};
+ if(g==="verif")return arr(r.verification).filter(v=>v&&v.affirmation).map(v=>{const k=normV(v.verdict);return{q:(str(v.qui,40)?str(v.qui,40)+" : ":"")+"« "+str(v.affirmation,300)+" »",opts:[{label:"Vrai"},{label:"Faux"},{label:"Nuancé"},{label:"Légende"}],bonne:k==="vrai"?0:k==="faux"?1:k==="légende"?3:2,expl:str(v.explication,700),verdict:k}});
  if(g==="quiz")return arr(r.quiz).filter(q=>q&&arr(q.choix).length>=2).map(q=>({q:str(q.q,400),opts:arr(q.choix).slice(0,5).map(c=>({label:str(c,200)})),bonne:+q.bonne||0,expl:str(q.expl,600)}));
  if(g==="vl")return arr(r.vrai_ou_legende).filter(Boolean).map(x=>{const R=String(x.reponse||"").toLowerCase();return{q:str(x.affirmation,400),opts:[{label:"Vrai"},{label:"Faux"},{label:"Légende"}],bonne:R.startsWith("v")?0:R.startsWith("f")?1:2,expl:str(x.explication,600)}});
  if(g==="qeq")return arr(r.qui_est_qui).filter(m=>m&&arr(m.portraits).length>=2).map(m=>({q:"Qui est "+str(m.nom,80)+" ?",opts:arr(m.portraits).slice(0,4).map(p=>({face:{chapeau:str(p&&p.chapeau,20),couleur:str(p&&p.couleur,12),objet:str(p&&p.objet,12)},indices:arr(p&&p.indices).slice(0,3).map(v=>str(v,120)),nom:str(p&&p.nom,80)})),bonne:+m.bonne||0,expl:str(m.anecdote,400)}));
@@ -828,7 +871,7 @@ function renderPlay(){const P=S.play;if(!P){$("play").innerHTML="";return}const 
   const who=P.reveal?Object.keys(A).filter(c=>A[c]===j).map(nameOf):[];
   if(P.g==="qeq")return`<button type="button" class="face${cl}" data-ans="${j}" ${P.reveal?"disabled":""}>${face(o.face,j)}<ul>${o.indices.map(x=>`<li>• ${esc(x)}</li>`).join("")}</ul>${P.reveal?`<div class="nm">${esc(o.nom)}</div>`:""}${who.length?`<div class="note">${who.map(esc).join(", ")}</div>`:""}</button>`;
   return`<button type="button" class="opt${cl}" data-ans="${j}" ${P.reveal?"disabled":""}><span>${esc(o.label)}</span>${who.length?`<small>${who.map(esc).join(", ")}</small>`:""}</button>`};
- $("play").innerHTML=`<div class="qeq"><div class="round">${esc(GAMES[P.g])} · manche ${P.i+1} / ${R.length}</div><h3>${esc(m.q)}</h3>
+ $("play").innerHTML=`<div class="qeq"><div class="round">${esc(GAMES[P.g])} · ${P.g==="verif"?"affirmation":"manche"} ${P.i+1} / ${R.length}</div>${P.g==="verif"&&!P.reveal?`<p class="note" style="margin:0">D'après toi, c'est…</p>`:""}<h3>${esc(m.q)}</h3>
   <div class="${P.g==="qeq"?"faces":"opts2"}">${m.opts.map(opt).join("")}</div>
   ${P.reveal?`<p style="margin:12px 0 0"><strong>${my==null?"":my===m.bonne?"Bien joué ! +1":"Raté !"}</strong> ${esc(m.expl)}</p>`:`<p class="status" style="margin-top:10px">${my!=null?"Réponse envoyée, tu peux encore changer. ":""}${nAns} / ${nP} ont répondu</p>`}
   <div class="actions">${P.reveal?`<button type="button" class="btn" data-next>${P.i+1<R.length?"Manche suivante":"Fin du jeu"}</button>`:`<button type="button" class="btn sun" data-reveal2>Révéler la réponse</button>`}<button type="button" class="btn ghost" data-stop>Arrêter</button></div>
@@ -890,13 +933,21 @@ function renderAll(){
 /* ================= télécommande (téléphones) ================= */
 const tvHere=()=>Object.values(who).some(w=>w.tv);
 const TVV=[["auto","Auto"],["frise","Frise"],["cartes","Cartes"],["debats","Débats"],["resultats","Résultats"],["classement","Classement"]];
-function renderRemote(){const on=tvHere()&&!TV;$("remote").classList.toggle("hidden",!on);if(!on)return;
+const STEPS=[["cartes","Tour de table"],["verif","Vrai ou faux"],["complement","Complément"],["quiz","Quiz"]];
+function renderRemote(){const tv=tvHere()&&!TV,on=!TV&&!!S.sid;$("remote").classList.toggle("hidden",!(on||tv));$("rrow").classList.toggle("hidden",!tv);
+ if(on){const st=S.stage||"cartes",lab=nextLabel(),wait=st==="verif"&&!S.result&&!S.play,idx=STEPS.findIndex(x=>x[0]===st);
+  $("flow").innerHTML=`<div class="steps">${STEPS.map(([k,l],i)=>`<span class="${k===st?"on":i<idx||st==="fin"?"done":""}">${i+1}. ${l}</span>`).join("")}</div>`+
+   (wait?`<div class="waitc"><b>Claude doit vérifier vos affirmations.</b> Celui qui a Claude : <button type="button" class="nextbtn" data-goclaude>Copier pour Claude</button></div>`:lab?`<button type="button" class="nextbtn" data-advance="${esc(flowKey())}">${esc(lab)} ›</button>`:`<span class="rl">Soirée terminée, bravo !</span>`)}
+ else $("flow").innerHTML="";
+ if(!tv)return;
  $("rbtns").innerHTML=TVV.map(([v,l])=>`<button type="button" data-tv="${v}" class="${S.tv===v?"on":""}">${l}</button>`).join("")+(S.sid?`<button type="button" data-flip class="flip${S.flip?" on":""}">${S.flip?"Cacher les cartes":"Retourner les cartes"}</button>`:"")}
+$("flow").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.advance!=null){act({t:"advance",k:b.dataset.advance});b.disabled=true}
+ else if(b.hasAttribute("data-goclaude")){$("copyPrompt").click();$("bridge").scrollIntoView({behavior:"smooth",block:"start"})}};
 $("rbtns").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.tv)act({t:"tv",v:b.dataset.tv});else if(b.hasAttribute("data-flip"))act({t:"flip",v:!S.flip})};
 
 /* ================= écran télé ================= */
 function qrSvg(u,cell,big){try{const q=qrcode(0,"M");q.addData(u);q.make();return q.createSvgTag({cellSize:cell||6,margin:1,scalable:true})}catch(e){return big?`<p class="qrfb">${esc(u)}</p>`:""}}
-function tvView(){if(S.tv!=="auto")return S.tv;if(S.play&&rounds(S.play.g).length)return"jeu";if(S.focus&&S.debats[S.focus])return"debat";return S.sid?"cartes":"frise"}
+function tvView(){if(S.tv!=="auto")return S.tv;if(S.play&&rounds(S.play.g).length)return"jeu";if(S.focus&&S.debats[S.focus])return"debat";if(S.stage==="verif")return"attente";if(S.stage==="complement")return"resultats";if(S.stage==="fin")return"classement";return S.sid?"cartes":"frise"}
 function curCards(){return Object.values(cards).filter(c=>c.sid===S.sid&&S.sid)}
 function tvPlayers(){const ids=Object.keys(S.players);const cs={};curCards().forEach(c=>cs[c.cid]=c);
  $("tvPlayers").innerHTML=ids.length?ids.map(c=>{const w=!!(cs[c]&&(cs[c].text.trim()||cs[c].strokes.length));return`<span class="tvp${who[c]?"":" off"}" style="--pc:${pcol(c)}"><i>${esc((nameOf(c)[0]||"?").toUpperCase())}</i>${esc(nameOf(c))}${S.sid&&w?" ✓":""}</span>`}).join(""):`<span class="tvp off">En attente des joueurs…</span>`}
@@ -927,6 +978,7 @@ function tvDebat(){const d=S.debats[S.focus];if(!d)return tvDebats();const k=VL[
 function tvDebats(){const l=Object.values(S.debats).sort((a,b)=>b.at-a.at).slice(0,6);
  if(!l.length)return`<div class="tvcenter"><h2 class="tvh">Vrai, faux ou à débattre ?</h2><p class="tvhint">Lancez une affirmation depuis votre téléphone.</p></div>`;
  return`<h2 class="tvh">Vrai, faux ou à débattre ?</h2><div class="tvdebs">${l.map(d=>{const k=VL[d.verdict]||VL["débat"];return`<div class="tvd"><div class="tvdtxt"><span class="tvsmall">${esc(nameOf(d.by))}</span><p>« ${esc(d.texte)} »</p>${votesBar(d)}</div>${d.revealed?`<span class="stamp sm ${k[0]}">${esc(k[1])}</span>`:`<span class="pending">${d.verdict?"Verdict prêt":"En enquête"}</span>`}</div>`}).join("")}</div>`}
+function tvWait(){return`<div class="tvcenter"><h2 class="tvh">Claude vérifie vos affirmations…</h2><div class="tvloupe" aria-hidden="true"><i></i></div><p class="tvhint">Sur un téléphone : « Copier pour Claude », collez dans Claude, puis recollez sa réponse dans l'appli.</p></div>`}
 function tvRes(){const r=S.result;if(!r)return`<div class="tvcenter"><h2 class="tvh">Claude n'a pas encore rendu son enquête</h2><p class="tvhint">Sur un téléphone : « Copier pour Claude », puis recollez la réponse.</p></div>`;
  const ch=arr(r.chronologie).slice(0,8);
  return`<div class="tvres"><div><h2 class="tvh">L'essentiel</h2><p class="tvbody">${esc(str(r.resume,1200))}</p></div>${ch.length?`<div><h2 class="tvh">Chronologie</h2><ol class="tvchrono">${ch.map(c=>`<li><b>${esc(str(c&&c.date,40))}</b><span>${esc(str(c&&c.fait,200))}</span></li>`).join("")}</ol></div>`:""}</div>`}
@@ -938,7 +990,7 @@ function tvGame(){const P=S.play,R=rounds(P.g);if(P.end||P.i>=R.length)return tv
  const opts=m.opts.map((o,j)=>{const ok=P.reveal&&j===m.bonne,dim=P.reveal&&j!==m.bonne;const ws=P.reveal?Object.keys(A).filter(c=>A[c]===j).map(nameOf):[];
   if(P.g==="qeq")return`<div class="tvopt face${ok?" ok":""}${dim?" dim":""}">${face(o.face,j)}<ul>${o.indices.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${P.reveal?`<b>${esc(o.nom)}</b>`:""}${ws.length?`<small>${ws.map(esc).join(", ")}</small>`:""}</div>`;
   return`<div class="tvopt c${j}${ok?" ok":""}${dim?" dim":""}"><span class="lt">${L4[j]||""}</span><span class="tx">${esc(o.label)}</span>${ws.length?`<small>${ws.map(esc).join(", ")}</small>`:""}</div>`}).join("");
- return`<div class="tvgame"><p class="tvsmall">${esc(GAMES[P.g])} · manche ${P.i+1} / ${R.length}</p><h2 class="tvq">${esc(m.q)}</h2><div class="tvopts${P.g==="qeq"?" faces":""}">${opts}</div>
+ return`<div class="tvgame"><p class="tvsmall">${esc(GAMES[P.g])} · ${P.g==="verif"?"affirmation":"manche"} ${P.i+1} / ${R.length}</p><h2 class="tvq">${esc(m.q)}</h2>${P.g==="verif"&&P.reveal?`<div class="tvstampline"><span class="stamp ${(VL[m.verdict]||VL["débat"])[0]}">${esc((VL[m.verdict]||VL["débat"])[1])}</span></div>`:""}<div class="tvopts${P.g==="qeq"?" faces":""}">${opts}</div>
   ${P.reveal?`<p class="tvexpl">${esc(m.expl)}</p>`:`<p class="tvhint">${nA} / ${nP} ont répondu sur leur téléphone</p>`}</div>`}
 let tvT=0;function renderTV(){if(!TV)return;cancelAnimationFrame(tvT);tvT=requestAnimationFrame(drawTV)}
 function drawTV(){if(!TV)return;
@@ -946,7 +998,7 @@ function drawTV(){if(!TV)return;
  const qs=$("tvQrSmall");if(qs.dataset.u!==guestUrl()){qs.dataset.u=guestUrl();qs.innerHTML=qrSvg(guestUrl(),4);qs.classList.toggle("hidden",!qs.innerHTML)}
  $("tvNet").textContent=online?"":"Connexion…";tvPlayers();
  const v=tvView();$("tv").dataset.v=v;
- const html=v==="frise"?tvFrise():v==="cartes"?tvCards():v==="debat"?tvDebat():v==="debats"?tvDebats():v==="resultats"?tvRes():v==="classement"?tvRank():v==="jeu"?tvGame():tvFrise();
+ const html=v==="attente"?tvWait():v==="frise"?tvFrise():v==="cartes"?tvCards():v==="debat"?tvDebat():v==="debats"?tvDebats():v==="resultats"?tvRes():v==="classement"?tvRank():v==="jeu"?tvGame():tvFrise();
  const st=$("tvStage");if(st.dataset.h!==html){st.dataset.h=html;st.innerHTML=html;st.querySelectorAll("canvas[data-tvcv]").forEach(cv=>{const c=cards[cv.dataset.tvcv];if(c)paint(cv,c.strokes)})}}
 window.addEventListener("resize",()=>{if(TV){$("tvStage").dataset.h="";renderTV()}});
 let wake=null;function keepAwake(){try{if(navigator.wakeLock&&!wake)navigator.wakeLock.request("screen").then(w=>{wake=w;w.addEventListener("release",()=>wake=null)}).catch(()=>{})}catch(e){}}
