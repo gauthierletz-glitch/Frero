@@ -189,6 +189,8 @@ ul.plain{margin:0;padding-left:20px}ul.plain li{margin-bottom:5px}
 .pc b{display:block;font-size:13px;color:var(--soft)}
 .crible{margin-top:8px;min-height:38px;padding:4px 14px;border-radius:99px;border:0;background:var(--bg);color:var(--grapeInk);font-size:14px;font-weight:800;box-shadow:0 2px 0 var(--line)}
 .hiddencard{background:var(--pc)!important;color:#fff}.hiddencard .who{color:#fff}.hiddencard .ptext{font-weight:800;margin:0}
+.valok{font-weight:800;color:#13a77a}
+#valBox p{margin:12px 0 0}
 .sub{margin:22px 0 10px;font-size:15px;font-weight:800;color:var(--soft)}
 details.help{margin-top:30px;background:var(--card);border-radius:22px;padding:12px 20px}details.help summary{cursor:pointer;font-family:"Fredoka";font-weight:600;font-size:21px;min-height:44px;display:flex;align-items:center}
 details.help li{margin-bottom:8px}
@@ -434,12 +436,13 @@ details.card summary{cursor:pointer;min-height:40px;display:flex;align-items:cen
      <h3>Le tour de table</h3>
      <p class="lead">Note sur ta carte ce que tu sais, en texte ou en dessin. Pas de recherche : les erreurs font partie du jeu.</p>
      <div class="cards" id="mine"></div>
+     <div id="valBox"></div>
      <div class="sub" id="othersTitle">Les cartes des autres</div>
      <div class="cards" id="others"></div>
     </div>
    </div>
 
-   <div class="step">
+   <div class="step hidden" id="debStep">
     <div class="num" style="--c:var(--orange)">2</div>
     <div>
      <h3>Vrai, faux ou à débattre ?</h3>
@@ -451,15 +454,15 @@ details.card summary{cursor:pointer;min-height:40px;display:flex;align-items:cen
    </div>
 
    <div class="step">
-    <div class="num" style="--c:var(--mint)">3</div>
+    <div class="num" style="--c:var(--orange)">2</div>
     <div>
-     <h3>Claude mène l'enquête</h3>
+     <h3>Tout contrôler et compléter</h3>
      <div id="bridge">
-      <p class="lead">Claude fait de vraies recherches sur le web et prépare aussi les jeux de l'after. Trois gestes :</p>
+      <p class="lead">Claude vérifie toutes vos cartes (vrai, faux ou à débattre), complète avec de vraies recherches sur le web et prépare le quiz. Trois gestes, pour celui qui a Claude :</p>
       <div class="bsteps">
-       <div><b>1</b><div><strong>Copier la demande</strong><p class="note">Le tour de table, les débats et les consignes sont copiés.</p><button type="button" class="btn" id="copyPrompt">Copier pour Claude</button></div></div>
-       <div><b>2</b><div><strong>La coller dans Claude</strong><p class="note">Ouvre une nouvelle conversation, colle, envoie. Attends la fin de la réponse.</p><a class="btn ghost linkbtn" href="https://claude.ai/new" target="_blank" rel="noopener">Ouvrir Claude</a></div></div>
-       <div><b>3</b><div><strong>Recoller la réponse ici</strong><p class="note">Copie le bloc de code de Claude (bouton Copier en haut du bloc) et colle-le ici.</p>
+       <div><b>1</b><div><strong>Appuie sur le bouton</strong><p class="note">Toutes les cartes sont copiées avec les consignes, et Claude s'ouvre.</p><a class="btn linkbtn" id="copyPrompt" href="https://claude.ai/new" target="_blank" rel="noopener">Tout contrôler et compléter</a></div></div>
+       <div><b>2</b><div><strong>Colle dans Claude et envoie</strong><p class="note">Appui long dans la case de message, « Coller », puis envoyer. Attends la fin de la réponse.</p></div></div>
+       <div><b>3</b><div><strong>Reviens ici et colle la réponse</strong><p class="note">Dans Claude, touche « Copier » en haut du bloc de code, puis reviens ici.</p>
         <textarea id="pasteIn" placeholder="Colle ici la réponse de Claude"></textarea>
         <div class="actions"><button type="button" class="btn ghost" id="pasteClip">Coller depuis le presse-papiers</button><button type="button" class="btn sun" id="pasteGo">Valider la réponse</button><span class="status" id="pasteStatus"></span></div></div></div>
       </div>
@@ -474,7 +477,7 @@ details.card summary{cursor:pointer;min-height:40px;display:flex;align-items:cen
    </div>
 
    <div class="step">
-    <div class="num" style="--c:var(--sky)">4</div>
+    <div class="num" style="--c:var(--sky)">3</div>
     <div>
      <h3>L'after</h3>
      <p class="lead" id="afterLead">Les jeux arrivent avec la réponse de Claude. Chacun joue sur son écran.</p>
@@ -603,7 +606,7 @@ function announce(){pub("who/"+L.me.cid,{name:TV?"Télé":myName(),host:isHost,t
 function onMsg(sub,txt){
  let d=null;if(txt){try{d=JSON.parse(txt)}catch(e){return}}
  if(sub==="state"){if(isHost||!d)return;S=cleanState(d);if(!TV&&L.mine.sid!==S.sid&&S.sid)newMine();renderAll();return}
- if(sub.startsWith("card/")){const cid=sub.slice(5);if(cid===L.me.cid)return;if(!d)delete cards[cid];else cards[cid]=cleanCard(d,cid);renderOthers();renderScore();return}
+ if(sub.startsWith("card/")){const cid=sub.slice(5);if(cid===L.me.cid)return;if(!d)delete cards[cid];else cards[cid]=cleanCard(d,cid);renderOthers();renderScore();renderRemote();renderValid();checkAllDone();return}
  if(sub.startsWith("who/")){const cid=sub.slice(4);if(cid===L.me.cid)return;if(!d)delete who[cid];else{who[cid]={name:str(d.name,40),host:d.host===true,tv:d.tv===true};if(isHost&&!who[cid].tv&&who[cid].name&&S.players[cid]!==who[cid].name){S.players[cid]=who[cid].name;pubState()}}renderHere();renderRemote();if(TV)renderTV();return}
  if(sub==="carnet"){if(isHost)return;carnetList=arr(d&&d.list).slice(0,60).map(x=>({sid:+x.sid||0,topic:str(x.topic,200),date:str(x.date,10),fiche:str(x.fiche,20000)}));renderCarnet();return}
  if(sub==="act"&&isHost&&d)apply(d);
@@ -672,25 +675,28 @@ function cleanState(d){const s=fresh();s.hostName=str(d.hostName,40);s.sid=+d.si
  for(const k in obj(d.done))s.done[str(k,200)]=str(d.done[k],10);
  s.tv=["auto","frise","cartes","debats","resultats","classement"].includes(d.tv)?d.tv:"auto";s.focus=d.focus?str(d.focus,10):null;s.flip=d.flip===true;s.stage=["cartes","verif","complement","quiz","fin"].includes(d.stage)?d.stage:null;
  return s}
-function cleanCard(d,cid){return{cid,sid:+d.sid||0,name:str(d.name,40),text:str(d.text),strokes:arr(d.strokes).filter(s=>s&&Array.isArray(s.p)).map(s=>({c:COLORS.includes(s.c)||s.c===ERASER?s.c:COLORS[0],w:+s.w>0&&+s.w<60?+s.w:4,p:s.p.filter(n=>typeof n==="number")}))}}
+function cleanCard(d,cid){return{cid,sid:+d.sid||0,done:d.done===true,name:str(d.name,40),text:str(d.text),strokes:arr(d.strokes).filter(s=>s&&Array.isArray(s.p)).map(s=>({c:COLORS.includes(s.c)||s.c===ERASER?s.c:COLORS[0],w:+s.w>0&&+s.w<60?+s.w:4,p:s.p.filter(n=>typeof n==="number")}))}}
 
 /* ================= ma carte ================= */
 const mine=()=>L.mine&&L.mine.sid===S.sid&&S.sid?L.mine:null;
 function newMine(){if(TV){L.mine={};saveL();return}L.mine={cid:L.me.cid,sid:S.sid,name:myName(),text:"",strokes:[]};saveL();pubCard(true);UI.tab="t"}
-let cardT=0;function pubCard(now){saveL();const m=mine();if(!m)return;clearTimeout(cardT);const go=()=>pub("card/"+L.me.cid,{sid:m.sid,name:myName(),text:m.text,strokes:m.strokes},true);if(now)go();else cardT=setTimeout(go,350)}
+let cardT=0;function pubCard(now){saveL();const m=mine();if(!m)return;clearTimeout(cardT);const go=()=>pub("card/"+L.me.cid,{sid:m.sid,name:myName(),text:m.text,strokes:m.strokes,done:!!m.done},true);checkAllDone();if(now)go();else cardT=setTimeout(go,350)}
 const UI={tab:"t",color:COLORS[0],w:5,eraser:false};
 function renderMine(){const m=mine();if(!m){$("mine").innerHTML="";return}const u=UI;
  $("mine").innerHTML=`<div class="person mine" style="--pc:${pcol(L.me.cid)}"><div class="who">${esc(myName())} <span class="note">(toi)</span></div>
   <div class="tabs"><button type="button" data-tab="t" class="${u.tab==="t"?"on":""}">Écrire</button><button type="button" data-tab="d" class="${u.tab==="d"?"on":""}">Dessiner</button></div>
-  <textarea id="myText" class="${u.tab==="t"?"":"hidden"}" placeholder="Ce que je sais de ${esc(S.topic)}…" aria-label="Ce que je sais">${esc(m.text)}</textarea>
+  <textarea id="myText" ${m.done?"disabled":""} class="${u.tab==="t"?"":"hidden"}" placeholder="Ce que je sais de ${esc(S.topic)}…" aria-label="Ce que je sais">${esc(m.text)}</textarea>
   <div class="pad ${u.tab==="d"?"":"hidden"}"><div class="ptools">${COLORS.map(c=>`<button type="button" class="sw${!u.eraser&&u.color===c?" on":""}" data-col="${c}" style="background:${c}" aria-label="Couleur"></button>`).join("")}
    <button type="button" class="pt${u.w===3&&!u.eraser?" on":""}" data-w="3">Fin</button><button type="button" class="pt${u.w===8&&!u.eraser?" on":""}" data-w="8">Épais</button>
    <button type="button" class="pt${u.eraser?" on":""}" data-er>Gomme</button><button type="button" class="pt" data-undo>Annuler</button><button type="button" class="pt" data-clear>Tout effacer</button></div>
-   <canvas id="myCv" aria-label="Zone de dessin"></canvas></div></div>`;
+   <canvas id="myCv" aria-label="Zone de dessin"></canvas></div>${m.done?`<div class="actions"><span class="valok">Carte validée ✓</span><button type="button" class="btn ghost" data-unval>Modifier</button></div>`:`<div class="actions"><button type="button" class="btn sun" data-val>Valider ma carte</button></div>`}</div>`;
  bindPad($("myCv"));if(u.tab==="d")requestAnimationFrame(()=>paint($("myCv"),m.strokes));
 }
 $("mine").addEventListener("input",e=>{if(e.target.id!=="myText")return;const m=mine();if(!m)return;m.text=e.target.value.slice(0,4000);pubCard()});
 $("mine").addEventListener("click",e=>{const b=e.target.closest("button");const m=mine();if(!b||!m)return;
+ if(b.hasAttribute("data-val")){if(!m.text.trim()&&!m.strokes.length){toast("Écris ou dessine quelque chose avant de valider.");return}m.done=true;pubCard(true);renderMine();renderValid();return}
+ if(b.hasAttribute("data-unval")){if(S.flip){toast("Les cartes sont déjà retournées.");return}m.done=false;pubCard(true);renderMine();renderValid();return}
+ if(m.done&&!b.dataset.tab)return;
  if(b.dataset.tab)UI.tab=b.dataset.tab;else if(b.dataset.col){UI.color=b.dataset.col;UI.eraser=false}else if(b.dataset.w){UI.w=+b.dataset.w;UI.eraser=false}
  else if(b.hasAttribute("data-er"))UI.eraser=!UI.eraser;else if(b.hasAttribute("data-undo")){m.strokes.pop();pubCard()}else if(b.hasAttribute("data-clear")){m.strokes=[];pubCard()}else return;renderMine()});
 function paint(cv,strokes){if(!cv)return;const r=cv.getBoundingClientRect();if(!r.width)return;const dpr=window.devicePixelRatio||1,W=Math.round(r.width*dpr),H=Math.round(r.height*dpr);
@@ -698,7 +704,7 @@ function paint(cv,strokes){if(!cv)return;const r=cv.getBoundingClientRect();if(!
  g.setTransform(W/1000,0,0,H/700,0,0);g.lineCap="round";g.lineJoin="round";for(const s of arr(strokes)){const p=s.p;if(!p||p.length<2)continue;g.strokeStyle=s.c;g.lineWidth=s.w;g.beginPath();g.moveTo(p[0],p[1]);if(p.length===2)g.lineTo(p[0]+.5,p[1]+.5);for(let i=2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.stroke()}}
 function bindPad(cv){if(!cv)return;let st=null;
  const pt=e=>{const r=cv.getBoundingClientRect();return[Math.round((e.clientX-r.left)/r.width*1000),Math.round((e.clientY-r.top)/r.height*700)]};
- cv.onpointerdown=e=>{const m=mine();if(!m)return;if(m.strokes.reduce((n,s)=>n+s.p.length,0)>MAXP){toast("Dessin plein : efface une partie.");return}
+ cv.onpointerdown=e=>{const m=mine();if(!m||m.done)return;if(m.strokes.reduce((n,s)=>n+s.p.length,0)>MAXP){toast("Dessin plein : efface une partie.");return}
   e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}const[x,y]=pt(e);st={c:UI.eraser?ERASER:UI.color,w:UI.eraser?30:UI.w,p:[x,y]};m.strokes.push(st);paint(cv,m.strokes)};
  cv.onpointermove=e=>{if(!st)return;const[x,y]=pt(e),n=st.p.length,px=st.p[n-2],py=st.p[n-1];if((x-px)*(x-px)+(y-py)*(y-py)<20)return;st.p.push(x,y);
   const g=cv.getContext("2d");g.strokeStyle=st.c;g.lineWidth=st.w;g.lineCap="round";g.beginPath();g.moveTo(px,py);g.lineTo(x,y);g.stroke()};
@@ -706,7 +712,7 @@ function bindPad(cv){if(!cv)return;let st=null;
 function renderOthers(){if(TV)renderTV();const o=Object.values(cards).filter(c=>c.sid===S.sid&&S.sid);
  $("othersTitle").classList.toggle("hidden",!o.length);
  $("othersTitle").textContent=S.flip?"Les cartes des autres":"Les cartes des autres (cachées jusqu'au retournement)";
- if(!S.flip){$("others").innerHTML=o.map(c=>{const has=c.text.trim()||c.strokes.length;return`<div class="person view hiddencard" style="--pc:${pcol(c.cid)}"><div class="who">${esc(c.name||"Quelqu'un")}</div><p class="ptext">${has?"A écrit sa carte ✓":"Réfléchit…"}</p></div>`}).join("");return}
+ if(!S.flip){$("others").innerHTML=o.map(c=>{const has=c.text.trim()||c.strokes.length;return`<div class="person view hiddencard" style="--pc:${pcol(c.cid)}"><div class="who">${esc(c.name||"Quelqu'un")}</div><p class="ptext">${c.done?"Carte validée ✓":has?"Écrit…":"Réfléchit…"}</p></div>`}).join("");return}
  $("others").innerHTML=o.map(c=>`<div class="person view" style="--pc:${pcol(c.cid)}"><div class="who">${esc(c.name||"Quelqu'un")}</div>${c.text.trim()?`<p class="ptext">${esc(c.text)}</p>`:""}${c.strokes.length?`<canvas data-cv="${esc(c.cid)}" aria-label="Dessin de ${esc(c.name)}"></canvas>`:""}${!c.text.trim()&&!c.strokes.length?`<p class="note">En train d'écrire…</p>`:""}</div>`).join("");
  requestAnimationFrame(()=>$("others").querySelectorAll("canvas[data-cv]").forEach(cv=>{const c=cards[cv.dataset.cv];if(c)paint(cv,c.strokes)}))}
 let rzT=0;window.addEventListener("resize",()=>{clearTimeout(rzT);rzT=setTimeout(()=>{const m=mine();if(m&&UI.tab==="d")paint($("myCv"),m.strokes);renderOthers()},200)});
@@ -750,7 +756,7 @@ ${ds}
 
 Réponds avec UN SEUL bloc de code \`\`\`json contenant exactement un objet de cette forme, sans commentaire à l'intérieur :
 {
- "verification": [{"qui": "prénom", "affirmation": "ce qu'il a dit, court", "verdict": "vrai|faux|nuancé|légende|débat", "explication": "1 à 2 phrases"}],
+ "verification": [{"qui": "prénom", "affirmation": "ce qu'il a dit, court", "verdict": "vrai|faux|débat", "explication": "1 à 2 phrases"}],
  "debats": [{"id": "identifiant entre crochets", "verdict": "vrai|faux|nuancé|légende|débat|réponse", "explication": "2 à 3 phrases", "pour": ["argument"], "contre": ["argument"], "historiens": "1 à 2 phrases sur le consensus actuel", "sources": [{"titre": "…", "url": "https://…"}]}],
  "resume": "l'essentiel en 120 à 180 mots",
  "contexte": "60 à 100 mots",
@@ -768,8 +774,8 @@ Réponds avec UN SEUL bloc de code \`\`\`json contenant exactement un objet de c
  "qui_est_qui": [{"nom": "Personnage à trouver", "bonne": 0, "anecdote": "1 phrase", "portraits": [{"nom": "…", "chapeau": "couronne|bicorne|casque|turban|fourrure|haut-de-forme|kepi|bonnet-phrygien|laurier|voile|mitre|aucun", "couleur": "rose|orange|jaune|menthe|ciel|violet|turquoise", "objet": "epee|plume|livre|drapeau|parchemin|aucun", "indices": ["siècle", "pays", "détail marquant"]}]}]
 }
 
-Règles : une entrée "debats" pour CHAQUE identifiant ci-dessus ("débat" pour un avis ou un jugement, avec 2 arguments pour et 2 contre ; "réponse" pour une question) ; une entrée "verification" pour CHAQUE affirmation des cartes, 10 au maximum, avec "qui" = le prénom de l'auteur (c'est la base du jeu « Vrai ou faux » de la soirée) ; 5 à 8 dates ; 5 questions de quiz ; 8 "vrai_ou_legende" ; 4 manches "qui_est_qui" avec 4 portraits de personnages qu'on peut confondre, des indices qui ne contiennent jamais le nom, et la bonne réponse à une position variée ("bonne" = index du bon portrait) ; des URL réelles uniquement. Après le bloc JSON, ajoute si tu veux un court résumé lisible avec tes sources.`}
-$("copyPrompt").onclick=async()=>{const p=buildPrompt();const ok=await copyTxt(p);$("promptTxt").value=p;$("promptBox").classList.toggle("hidden",ok);if(!ok)$("promptBox").open=true;toast(ok?"Demande copiée : colle-la dans Claude.":"Copie bloquée : utilise le texte affiché.")};
+Règles : une entrée "debats" pour CHAQUE identifiant ci-dessus ("débat" pour un avis ou un jugement, avec 2 arguments pour et 2 contre ; "réponse" pour une question) ; une entrée "verification" pour CHAQUE affirmation des cartes, 12 au maximum, avec seulement 3 verdicts possibles : "vrai", "faux" (y compris les légendes et idées reçues) ou "débat" (à débattre : avis, jugement, ou fait discuté ou en partie vrai, en expliquant pourquoi), avec "qui" = le prénom de l'auteur (c'est la base du jeu « Vrai ou faux » de la soirée) ; 5 à 8 dates ; 5 questions de quiz ; 8 "vrai_ou_legende" ; 4 manches "qui_est_qui" avec 4 portraits de personnages qu'on peut confondre, des indices qui ne contiennent jamais le nom, et la bonne réponse à une position variée ("bonne" = index du bon portrait) ; des URL réelles uniquement. Après le bloc JSON, ajoute si tu veux un court résumé lisible avec tes sources.`}
+$("copyPrompt").onclick=()=>{const p=buildPrompt();$("promptTxt").value=p;const fail=()=>{$("promptBox").classList.remove("hidden");$("promptBox").open=true;toast("Copie bloquée : copie le texte affiché sous le bouton.")};try{navigator.clipboard.writeText(p).then(()=>{$("promptBox").classList.add("hidden");toast("Demande copiée : colle-la dans Claude.")},fail)}catch(e){fail()}};
 let lastRepaired=false;
 function repairJSON(s){const st=[];let inS=false,bs=false,cut=-1,cst=null;
  for(let i=0;i<s.length;i++){const c=s[i];
@@ -799,7 +805,7 @@ function advance(){if(!S.stage&&S.sid)S.stage="cartes";const P=S.play;
  else if(S.stage==="quiz")startStage();}
 function nextLabel(){const P=S.play;
  if(P){const R=rounds(P.g);if(!P.end&&P.i<R.length){if(!P.reveal)return"Révéler la réponse";if(P.i+1<R.length)return P.g==="verif"?"Affirmation suivante":"Question suivante";return"Voir les scores"}return P.g==="verif"?"Passer au complément":P.g==="quiz"?"Voir le classement final":"Terminer le jeu"}
- switch(S.stage){case"cartes":return S.flip?"Vérifier nos affirmations":"Retourner les cartes";case"verif":return S.result?"Commencer la vérification":"";case"complement":return"Lancer le quiz";case"quiz":return"Lancer le quiz";default:return""}}
+ switch(S.stage||"cartes"){case"cartes":{if(S.flip)return"Tout contrôler et compléter";const v=validState();return`Retourner les cartes maintenant (${v.n}/${v.t} validées)`}case"verif":return S.result?"Commencer la vérification":"";case"complement":return"Lancer le quiz";case"quiz":return"Lancer le quiz";default:return""}}
 function applyPack(d){const r=S.result&&typeof S.result==="object"?S.result:{};const keys=["resume","contexte","verification","chronologie","personnages","liens","anecdotes","a_debattre","pour_aller_plus_loin","sources","quiz","vrai_ou_legende","qui_est_qui","proces","ambiance"];
  for(const k of keys)if(d[k]!=null&&(!(Array.isArray(d[k]))||d[k].length))r[k]=d[k];
  S.result=JSON.parse(JSON.stringify(r));
@@ -849,7 +855,7 @@ function face(p,i){const c=FC[p.couleur]||Object.values(FC)[i%7];return`<svg vie
 
 const GAMES={verif:"Vos affirmations",quiz:"Quiz",vl:"Vrai ou légende ?",qeq:"Qui est qui ?"};
 function rounds(g){const r=S.result||{};
- if(g==="verif")return arr(r.verification).filter(v=>v&&v.affirmation).map(v=>{const k=normV(v.verdict);return{q:(str(v.qui,40)?str(v.qui,40)+" : ":"")+"« "+str(v.affirmation,300)+" »",opts:[{label:"Vrai"},{label:"Faux"},{label:"Nuancé"},{label:"Légende"}],bonne:k==="vrai"?0:k==="faux"?1:k==="légende"?3:2,expl:str(v.explication,700),verdict:k}});
+ if(g==="verif")return arr(r.verification).filter(v=>v&&v.affirmation).map(v=>{const k0=normV(v.verdict),k=k0==="vrai"?"vrai":(k0==="faux"||k0==="légende")?"faux":"débat";return{q:(str(v.qui,40)?str(v.qui,40)+" : ":"")+"« "+str(v.affirmation,300)+" »",opts:[{label:"Vrai"},{label:"Faux"},{label:"À débattre"}],bonne:k==="vrai"?0:(k==="faux"||k==="légende")?1:2,expl:str(v.explication,700),verdict:k}});
  if(g==="quiz")return arr(r.quiz).filter(q=>q&&arr(q.choix).length>=2).map(q=>({q:str(q.q,400),opts:arr(q.choix).slice(0,5).map(c=>({label:str(c,200)})),bonne:+q.bonne||0,expl:str(q.expl,600)}));
  if(g==="vl")return arr(r.vrai_ou_legende).filter(Boolean).map(x=>{const R=String(x.reponse||"").toLowerCase();return{q:str(x.affirmation,400),opts:[{label:"Vrai"},{label:"Faux"},{label:"Légende"}],bonne:R.startsWith("v")?0:R.startsWith("f")?1:2,expl:str(x.explication,600)}});
  if(g==="qeq")return arr(r.qui_est_qui).filter(m=>m&&arr(m.portraits).length>=2).map(m=>({q:"Qui est "+str(m.nom,80)+" ?",opts:arr(m.portraits).slice(0,4).map(p=>({face:{chapeau:str(p&&p.chapeau,20),couleur:str(p&&p.couleur,12),objet:str(p&&p.objet,12)},indices:arr(p&&p.indices).slice(0,3).map(v=>str(v,120)),nom:str(p&&p.nom,80)})),bonne:+m.bonne||0,expl:str(m.anecdote,400)}));
@@ -923,7 +929,14 @@ $("copyCur").onclick=async()=>{if(!S.sid){toast("Aucun sujet en cours.");return}
 /* ================= rendu général ================= */
 function renderHere(){const seen=new Set([L.me.cid]);const o=Object.entries(who).filter(([c])=>{if(seen.has(c))return false;seen.add(c);return true});
  $("here").innerHTML=`<span class="p">${esc(myName())} (toi${isHost?", relais":""})</span>${o.map(([c,w])=>`<span class="p">${esc(w.name||"Quelqu'un")}${w.host?" (relais)":""}</span>`).join("")}`}
-function renderAll(){
+function validState(){const ids=Object.keys(S.players).filter(c=>c===L.me.cid?!TV:!!who[c]);let n=0;
+ for(const c of ids){const k=c===L.me.cid?mine():(cards[c]&&cards[c].sid===S.sid?cards[c]:null);if(k&&k.done)n++}return{n,t:ids.length}}
+function isDoneCard(c){const k=c===L.me.cid?mine():(cards[c]&&cards[c].sid===S.sid?cards[c]:null);return!!(k&&k.done)}
+let doneT=0;function checkAllDone(){if(!isHost||!S.sid||S.flip||(S.stage&&S.stage!=="cartes"))return;clearTimeout(doneT);doneT=setTimeout(()=>{const v=validState();if(v.t>0&&v.n===v.t&&!S.flip){S.flip=true;S.tv="auto";if(!S.stage)S.stage="cartes";pubState(true)}},600)}
+function renderValid(){const el=$("valBox");if(!el)return;if(!S.sid||S.flip){el.innerHTML=S.sid?`<p class="valok">Tout le monde a validé : place à l'étape 2 !</p>`:"";return}const v=validState();
+ el.innerHTML=`<p class="status">${v.n} / ${v.t} ont validé leur carte. Quand tout le monde a validé, les cartes se retournent et on passe à l'étape 2.</p>`}
+let lastFlip=null;function flipToast(){if(lastFlip===false&&S.flip&&!TV)toast("Tout le monde a validé ! On passe à l'étape 2.");lastFlip=S.flip}
+function renderAll(){flipToast();renderValid();
  $("doneBtn").classList.toggle("hidden",!S.sid);
  const has=!!S.sid;$("noTopic").classList.toggle("hidden",has);$("session").classList.toggle("hidden",!has);
  if(!has){$("waitTitle").textContent="Choisissez un sujet sur la frise";$("waitTxt").textContent="Invitez vos amis avec le bouton « Inviter », puis n'importe qui lance un sujet : il s'ouvre chez tout le monde."}
@@ -937,12 +950,12 @@ const STEPS=[["cartes","Tour de table"],["verif","Vrai ou faux"],["complement","
 function renderRemote(){const tv=tvHere()&&!TV,on=!TV&&!!S.sid;$("remote").classList.toggle("hidden",!(on||tv));$("rrow").classList.toggle("hidden",!tv);
  if(on){const st=S.stage||"cartes",lab=nextLabel(),wait=st==="verif"&&!S.result&&!S.play,idx=STEPS.findIndex(x=>x[0]===st);
   $("flow").innerHTML=`<div class="steps">${STEPS.map(([k,l],i)=>`<span class="${k===st?"on":i<idx||st==="fin"?"done":""}">${i+1}. ${l}</span>`).join("")}</div>`+
-   (wait?`<div class="waitc"><b>Claude doit vérifier vos affirmations.</b> Celui qui a Claude : <button type="button" class="nextbtn" data-goclaude>Copier pour Claude</button></div>`:lab?`<button type="button" class="nextbtn" data-advance="${esc(flowKey())}">${esc(lab)} ›</button>`:`<span class="rl">Soirée terminée, bravo !</span>`)}
+   (wait?`<div class="waitc"><b>Claude doit tout contrôler et compléter.</b> Celui qui a Claude : <button type="button" class="nextbtn" data-goclaude>Tout contrôler et compléter</button></div>`:lab?`<button type="button" class="nextbtn" data-advance="${esc(flowKey())}">${esc(lab)} ›</button>`:`<span class="rl">Soirée terminée, bravo !</span>`)}
  else $("flow").innerHTML="";
  if(!tv)return;
  $("rbtns").innerHTML=TVV.map(([v,l])=>`<button type="button" data-tv="${v}" class="${S.tv===v?"on":""}">${l}</button>`).join("")+(S.sid?`<button type="button" data-flip class="flip${S.flip?" on":""}">${S.flip?"Cacher les cartes":"Retourner les cartes"}</button>`:"")}
 $("flow").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.advance!=null){act({t:"advance",k:b.dataset.advance});b.disabled=true}
- else if(b.hasAttribute("data-goclaude")){$("copyPrompt").click();$("bridge").scrollIntoView({behavior:"smooth",block:"start"})}};
+ else if(b.hasAttribute("data-goclaude")){$("bridge").scrollIntoView({behavior:"smooth",block:"start"});$("copyPrompt").click()}};
 $("rbtns").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.tv)act({t:"tv",v:b.dataset.tv});else if(b.hasAttribute("data-flip"))act({t:"flip",v:!S.flip})};
 
 /* ================= écran télé ================= */
@@ -950,7 +963,7 @@ function qrSvg(u,cell,big){try{const q=qrcode(0,"M");q.addData(u);q.make();retur
 function tvView(){if(S.tv!=="auto")return S.tv;if(S.play&&rounds(S.play.g).length)return"jeu";if(S.focus&&S.debats[S.focus])return"debat";if(S.stage==="verif")return"attente";if(S.stage==="complement")return"resultats";if(S.stage==="fin")return"classement";return S.sid?"cartes":"frise"}
 function curCards(){return Object.values(cards).filter(c=>c.sid===S.sid&&S.sid)}
 function tvPlayers(){const ids=Object.keys(S.players);const cs={};curCards().forEach(c=>cs[c.cid]=c);
- $("tvPlayers").innerHTML=ids.length?ids.map(c=>{const w=!!(cs[c]&&(cs[c].text.trim()||cs[c].strokes.length));return`<span class="tvp${who[c]?"":" off"}" style="--pc:${pcol(c)}"><i>${esc((nameOf(c)[0]||"?").toUpperCase())}</i>${esc(nameOf(c))}${S.sid&&w?" ✓":""}</span>`}).join(""):`<span class="tvp off">En attente des joueurs…</span>`}
+ $("tvPlayers").innerHTML=ids.length?ids.map(c=>{const w=!!(cs[c]&&cs[c].done);return`<span class="tvp${who[c]?"":" off"}" style="--pc:${pcol(c)}"><i>${esc((nameOf(c)[0]||"?").toUpperCase())}</i>${esc(nameOf(c))}${S.sid&&w?" ✓":""}</span>`}).join(""):`<span class="tvp off">En attente des joueurs…</span>`}
 function tvFrise(){const all=topics();let dots="";
  for(const[t,y]of all){const p=pos(y);if(p==null)continue;dots+=`<span class="tvdot${isDone(t)?" done":""}${S.topic===t?" on":""}" style="left:${p}%;--ec:${ERC[eraOf(y)]}"></span>`}
  const nd=all.filter(t=>isDone(t[0])).length;
@@ -963,9 +976,9 @@ function tvCards(){const cs=curCards(),ids=Object.keys(S.players);
  const list=ids.map(c=>cs.find(x=>x.cid===c)||{cid:c,name:nameOf(c),text:"",strokes:[]}).concat(cs.filter(x=>!ids.includes(x.cid)));
  if(!list.length)return`<div class="tvcenter"><h2 class="tvh">Prenez vos téléphones et écrivez ce que vous savez !</h2></div>`;
  return`<h2 class="tvh">${S.flip?"Ce que vous savez… ou croyez savoir":"Le tour de table"}</h2><div class="tvcards n${Math.min(list.length,6)}">${list.map(c=>{const has=c.text.trim()||c.strokes.length;
-  if(!S.flip)return`<div class="tvcard back" style="--pc:${pcol(c.cid)}"><b>${esc(c.name||nameOf(c.cid))}</b><span class="q">?</span><em>${has?"a écrit ✓":"réfléchit…"}</em></div>`;
+  if(!S.flip)return`<div class="tvcard back" style="--pc:${pcol(c.cid)}"><b>${esc(c.name||nameOf(c.cid))}</b><span class="q">?</span><em>${c.done?"a validé ✓":has?"écrit…":"réfléchit…"}</em></div>`;
   return`<div class="tvcard" style="--pc:${pcol(c.cid)}"><b>${esc(c.name||nameOf(c.cid))}</b>${c.text.trim()?`<p>${esc(c.text)}</p>`:""}${c.strokes.length?`<canvas data-tvcv="${esc(c.cid)}"></canvas>`:""}${has?"":`<p class="tvsmall">Rien écrit</p>`}</div>`}).join("")}</div>
-  ${S.flip?"":`<p class="tvhint">Cartes face cachée. Retournez-les depuis un téléphone : « Retourner les cartes ».</p>`}`}
+  ${S.flip?"":`<p class="tvhint">Cartes face cachée. Validez votre carte sur votre téléphone : quand tout le monde a validé, on les retourne.</p>`}`}
 function votesBar(d,big){const v=Object.values(d.votes),y=v.filter(x=>x===1).length,n=v.filter(x=>x===-1).length,t=y+n;
  if(!t)return`<div class="tvvote empty${big?" big":""}"><span>Pas encore de vote</span></div>`;
  return`<div class="tvvote${big?" big":""}">${y?`<div class="vy" style="flex:${y}"><span>D'accord · ${y}</span></div>`:""}${n?`<div class="vn" style="flex:${n}"><span>Pas d'accord · ${n}</span></div>`:""}</div>`}
@@ -978,8 +991,8 @@ function tvDebat(){const d=S.debats[S.focus];if(!d)return tvDebats();const k=VL[
 function tvDebats(){const l=Object.values(S.debats).sort((a,b)=>b.at-a.at).slice(0,6);
  if(!l.length)return`<div class="tvcenter"><h2 class="tvh">Vrai, faux ou à débattre ?</h2><p class="tvhint">Lancez une affirmation depuis votre téléphone.</p></div>`;
  return`<h2 class="tvh">Vrai, faux ou à débattre ?</h2><div class="tvdebs">${l.map(d=>{const k=VL[d.verdict]||VL["débat"];return`<div class="tvd"><div class="tvdtxt"><span class="tvsmall">${esc(nameOf(d.by))}</span><p>« ${esc(d.texte)} »</p>${votesBar(d)}</div>${d.revealed?`<span class="stamp sm ${k[0]}">${esc(k[1])}</span>`:`<span class="pending">${d.verdict?"Verdict prêt":"En enquête"}</span>`}</div>`}).join("")}</div>`}
-function tvWait(){return`<div class="tvcenter"><h2 class="tvh">Claude vérifie vos affirmations…</h2><div class="tvloupe" aria-hidden="true"><i></i></div><p class="tvhint">Sur un téléphone : « Copier pour Claude », collez dans Claude, puis recollez sa réponse dans l'appli.</p></div>`}
-function tvRes(){const r=S.result;if(!r)return`<div class="tvcenter"><h2 class="tvh">Claude n'a pas encore rendu son enquête</h2><p class="tvhint">Sur un téléphone : « Copier pour Claude », puis recollez la réponse.</p></div>`;
+function tvWait(){return`<div class="tvcenter"><h2 class="tvh">Claude contrôle et complète…</h2><div class="tvloupe" aria-hidden="true"><i></i></div><p class="tvhint">Sur un téléphone : « Tout contrôler et compléter », collez dans Claude, puis recollez sa réponse dans l'appli.</p></div>`}
+function tvRes(){const r=S.result;if(!r)return`<div class="tvcenter"><h2 class="tvh">Claude n'a pas encore rendu son enquête</h2><p class="tvhint">Sur un téléphone : « Tout contrôler et compléter », puis recollez la réponse.</p></div>`;
  const ch=arr(r.chronologie).slice(0,8);
  return`<div class="tvres"><div><h2 class="tvh">L'essentiel</h2><p class="tvbody">${esc(str(r.resume,1200))}</p></div>${ch.length?`<div><h2 class="tvh">Chronologie</h2><ol class="tvchrono">${ch.map(c=>`<li><b>${esc(str(c&&c.date,40))}</b><span>${esc(str(c&&c.fait,200))}</span></li>`).join("")}</ol></div>`:""}</div>`}
 function tvRank(){const l=Object.keys(S.players).map(c=>[c,+S.scores[c]||0]).sort((a,b)=>b[1]-a[1]);const mx=Math.max(1,...l.map(x=>x[1]));
